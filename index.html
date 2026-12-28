@@ -121,7 +121,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
   <p class="note">Use this instead of the power button. When the screen is really off, Android stops passing on controller buttons, but your hat still keeps playing.</p></div>
   <p class="note" id="padPc">On a computer, keep this page in front, because browsers stop reading controllers in hidden pages. Keyboard keys work here too.</p>
   <h2>What each button does</h2><div class="row"><button id="padAdd">Add a button</button><button id="padReset">Use the starter set</button></div>
-  <p class="note">While a game is open, the arrows and left stick move, and A, X or RT is the main action.</p><div id="bindList"></div></section>
+  <p class="note" id="padGame"></p><div id="bindList"></div></section>
  <section id="t-more"><h2>Hat controls</h2><div class="row"><button data-c="LEDON">Screen on</button><button data-c="LEDOFF">Screen off</button></div>
   <label>Screen size<select id="size"><option value="36x5">36 × 5</option><option value="48x12">48 × 12</option><option value="64x16">64 × 16</option></select></label>
   <p class="note">This sets itself when your hat connects. 64 × 16 is experimental.</p>
@@ -822,6 +822,10 @@ const PADNAMES=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','
 const STARTER=[['A','face:1'],['B','face:8'],['X','face:12'],['Y','face:19'],['LB','facePrev'],['RB','faceNext'],['LT','mouth',1],['RT','face:10',1],['Up','face:2'],['Down','face:16'],['Left','face:3'],['Right','face:29'],['L3','face:5'],['R3','face:25'],['Select','rand'],['Start','play']];
 let binds=store.get('binds',null)||STARTER.map(([k,a,h])=>({k,a,h:!!h})),learn=null,mouthHeld=false,shown2=null,padName='';
 const down=new Set(),undoHold=new Map();
+// Buttons keep one name inside the app. PlayStation controllers just show their own labels.
+const SONY={A:'✕ Cross',B:'○ Circle',X:'□ Square',Y:'△ Triangle',LB:'L1',RB:'R1',LT:'L2',RT:'R2',Select:'Share',Start:'Options',Home:'PS'};
+let sony=store.get('sony',false);const label=k=>sony&&SONY[k]||k;
+function whichPad(){if(!padName)return;const s=/wireless controller|dualshock|dualsense|sony|playstation|054c/i.test(padName)&&!/xbox/i.test(padName);if(s!==sony){sony=s;store.set('sony',s);drawBinds()}}
 const gameOn=()=>tab==='play'&&!!(G||A);
 const mine=()=>store.get('mine',[]).filter(d=>d.W===W&&d.H===H);
 // Everything a button can do, grouped for the menu.
@@ -853,8 +857,8 @@ function act(a){const[k,...r]=a.split(':'),v=r.join(':'),n=+v;
  if(linked()&&!busy&&appRun())animate()}
 const GAMEKEY={Up:'up',Down:'down',Left:'left',Right:'right','L stick up':'up','L stick down':'down','L stick left':'left','L stick right':'right',A:'fire',X:'fire',RT:'fire'};
 function padInput(name,on){if(on===down.has(name))return;on?down.add(name):down.delete(name);
- if(on)$('padLast').textContent='Last pressed: '+name;
- if(learn!==null){if(on){const i=learn;learn=null;if(i<0){if(!binds.some(b=>b.k===name))binds.unshift({k:name,a:'face:0',h:false});else toast(name+' is already in the list')}saveBinds()}return}
+ if(on)$('padLast').textContent='Last pressed: '+label(name);
+ if(learn!==null){if(on){const i=learn;learn=null;if(i<0){if(!binds.some(b=>b.k===name))binds.unshift({k:name,a:'face:0',h:false});else toast(label(name)+' is already in the list')}saveBinds()}return}
  const g=GAMEKEY[name];if(g&&(gameOn()||!on))held[g]=on;if(gameOn()&&g){if(on)press[g]=true;return}
  const b=binds.find(b=>b.k===name);if(!b)return;
  if(b.a==='mouth'){mouthHeld=on;if(on&&fNow===null)act('face:0');return}
@@ -863,10 +867,10 @@ window.hatInput=padInput;
 function saveBinds(){store.set('binds',binds);drawBinds();tellApp()}
 function tellApp(){if(APP)hatApp.keys({names:binds.map(b=>b.k),learn:learn!==null,swallow:$('swallow').checked})}
 function drawBinds(){const acts=actions();$('padAdd').textContent=learn===null?'Add a button':'Press a button now… (tap to cancel)';
- $('bindList').replaceChildren(...binds.map(b=>{const row=document.createElement('div'),name=document.createElement('b'),sel=document.createElement('select'),del=document.createElement('button');row.className='bind';name.textContent=b.k;sel.setAttribute('aria-label','What '+b.k+' does');
+ $('bindList').replaceChildren(...binds.map(b=>{const row=document.createElement('div'),name=document.createElement('b'),sel=document.createElement('select'),del=document.createElement('button');row.className='bind';name.textContent=label(b.k);sel.setAttribute('aria-label','What '+label(b.k)+' does');
   for(const[g,list]of acts){if(!list.length)continue;const o=document.createElement('optgroup');o.label=g;for(const[v,l]of list)o.append(new Option(l,v));sel.append(o)}
   const text=b.a.startsWith('text:');sel.value=text?'text:':b.a;if(sel.selectedIndex<0){sel.prepend(new Option('(deleted drawing)',b.a));sel.value=b.a}
-  sel.onchange=()=>{b.a=sel.value;saveBinds()};del.textContent='Remove';del.setAttribute('aria-label','Remove '+b.k);del.onclick=()=>{binds.splice(binds.indexOf(b),1);saveBinds()};row.append(name,sel,del);
+  sel.onchange=()=>{b.a=sel.value;saveBinds()};del.textContent='Remove';del.setAttribute('aria-label','Remove '+label(b.k));del.onclick=()=>{binds.splice(binds.indexOf(b),1);saveBinds()};row.append(name,sel,del);
   if(text){const i=document.createElement('input');i.type='text';i.maxLength=80;i.placeholder='Your message';i.value=b.a.slice(5);i.oninput=()=>{b.a='text:'+i.value;store.set('binds',binds)};row.append(i)}
   if(isShow(b.a)){const l=document.createElement('label'),c=document.createElement('input');l.className='check';c.type='checkbox';c.checked=b.h;c.onchange=()=>{b.h=c.checked;store.set('binds',binds)};l.append(c,'Only while held');row.append(l)}
   return row}))}
@@ -882,7 +886,7 @@ async function poll(){if(polling||APP)return;polling=true;let names=new Set();wh
   if(p.mapping==='standard')[['L stick',0],['R stick',2]].forEach(([s,i])=>{const x=p.axes[i]||0,y=p.axes[i+1]||0;if(x<-.6)now.add(s+' left');if(x>.6)now.add(s+' right');if(y<-.6)now.add(s+' up');if(y>.6)now.add(s+' down')})}
   for(const n of now)if(!names.has(n))padInput(n,true);for(const n of names)if(!now.has(n))padInput(n,false);names=now;padShow();await sleep(16)}
  for(const n of names)padInput(n,false);padName='';polling=false;padShow()}
-function padShow(){const t=padName?'Connected: '+padName.replace(/\s*\(.*/,''):'No controller yet. Pair it in your '+(APP?'phone':'computer')+'\'s Bluetooth settings, then press any button on it.';if($('padState').textContent!==t)$('padState').textContent=t}
+function padShow(){whichPad();$('padGame').textContent=`While a game is open, the arrows and left stick move, and ${label('A')}, ${label('X')} or ${label('RT')} is the main action.`;const t=padName?'Connected: '+padName.replace(/\s*\(.*/,''):'No controller yet. Pair it in your '+(APP?'phone':'computer')+'\'s Bluetooth settings, then press any button on it.';if($('padState').textContent!==t)$('padState').textContent=t}
 if(navigator.getGamepads&&!APP){addEventListener('gamepadconnected',poll);poll()}
 window.hatPad=(name,bg)=>{padName=name;$('padBgState').textContent=bg?'It\'s on. Black out also covers other apps now, and is in the notification.':'It\'s off, so the controller and Black out only work inside this app.';padShow()};
 $('swallow').checked=store.get('swallow',true);$('swallow').onchange=()=>{store.set('swallow',$('swallow').checked);tellApp()};

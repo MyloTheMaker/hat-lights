@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.media.AudioManager;
 import android.view.Gravity;
+import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -60,7 +61,8 @@ final class Blackout extends TextView {
     }
 
     @Override public boolean onTouchEvent(MotionEvent e) {
-        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+        // Only fingers count, not clicks from a controller's touchpad.
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN && e.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER && !e.isFromSource(InputDevice.SOURCE_MOUSE)) {
             if (e.getEventTime() - firstTap > 2000) {
                 taps = 0;
                 firstTap = e.getEventTime();
