@@ -22,7 +22,7 @@ Hold **Options** (or Start) on a controller to open a menu on the hat. Pick game
 
 ### Games
 
-Fifteen games made for a 36×5 screen, including **Beat Hat**, a rhythm game with five built-in tunes. It can also turn your own audio files into levels.
+Twenty-one games made for a 36×5 screen. Six are in 3D: a racer, a space flyer, a drone shooter, a maze, bowling and a slime dungeon. **Beat Hat** is a rhythm game with five built-in tunes, and it can turn your own audio files into levels.
 
 ### Controllers
 
