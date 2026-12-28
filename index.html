@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--app-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hat Lights</title>
+<meta name="description" content="Write, draw and animate on Magic Display LED hats over Bluetooth.">
+<meta name="theme-color" content="#ffcf24">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffcf24,#2b1238);--card:light-dark(#fff8e0,#3c1c4d);--ink:light-dark(#1d1420,#fff3d6);--soft:light-dark(#5e4b2f,#d3b9dc);--hot:light-dark(#d4213d,#ffcf24);--onhot:light-dark(#fff,#2b1238)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:12px;background:transparent;font-weight:500;cursor:pointer}
+button.go,button[aria-pressed=true],button[aria-selected=true]{background:var(--hot);border-color:var(--hot);color:var(--onhot)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+input[type=text],select{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--card)}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.app{max-width:1200px;margin:auto;padding:16px;display:grid;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:32px;font-weight:900;line-height:1.05;margin:0;flex:1 1 180px}
+#status{font-size:15px;color:var(--soft);flex-basis:100%;margin:0}
+.hat{position:relative;max-width:620px;margin:auto;width:100%}
+.hat svg{display:block;width:100%}
+.hat canvas{position:absolute;left:19%;width:62%;top:54%;transform:translateY(-50%)}
+.send{display:grid;gap:12px;max-width:620px;margin:12px auto 0}
+.send .go{width:100%;min-height:56px;font-size:18px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+label{font-size:15px;font-weight:500;display:block}
+.panel{background:var(--card);border-radius:20px;padding:18px;display:grid;gap:16px;align-content:start}
+#game{width:100%;border-radius:10px;image-rendering:pixelated;display:block;background:#120c14}#hud{font-weight:700;white-space:pre-wrap}.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;touch-action:none;user-select:none;-webkit-user-select:none}.pad button{min-height:56px;padding:4px}.pad .fire{grid-column:1/-1}.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.games button{text-align:left;font-weight:700;font-size:18px;padding:12px 14px}.games small{display:block;font-weight:400;font-size:14px;line-height:1.4}#arc{width:100%;display:block;background:#120c14;border-radius:8px}#aHud{font-weight:700;white-space:pre-wrap}
+.bind{display:grid;grid-template-columns:96px 1fr auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:2px solid color-mix(in srgb,var(--ink) 20%,transparent)}.bind input[type=text],.bind .check{grid-column:2/-1}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{padding:8px 4px}
+section{display:grid;gap:14px}h2{font-size:20px;margin:0;line-height:1.2}p{margin:0}.note{font-size:15px;color:var(--soft)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.gal button{padding:10px;text-align:left;display:grid;gap:8px}.gal canvas{width:100%;background:#120c14;border-radius:6px}
+.gal div{display:grid;gap:4px}.gal .del{min-height:44px;font-size:14px}
+#ed{width:100%;touch-action:none;background:#120c14;border-radius:8px;cursor:crosshair;display:block}
+.gal .th{image-rendering:pixelated}.gal button{align-content:start}
+.speed{display:grid;grid-template-columns:1fr 120px;gap:4px 12px;align-items:center}.speed .row{grid-column:1/-1}.speed .row button{flex:1 1 auto;padding:8px 4px;font-size:14px}input[type=number]{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--card)}
+#crop{width:100%;border-radius:8px;background:#120c14;touch-action:none;cursor:grab;display:block}.drop{display:grid;place-items:center;text-align:center;gap:4px;min-height:150px;border:3px dashed var(--ink);border-radius:16px;padding:16px;cursor:pointer;font-size:18px;font-weight:700}.drop small{font-weight:400;font-size:15px}.drop.over{background:var(--hot);color:var(--onhot)}.drop input{max-width:100%;font-size:15px;font-weight:400}
+.stack{display:grid;gap:14px}.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:24px;height:24px;accent-color:var(--hot)}
+#frames{display:flex;gap:8px;overflow-x:auto;padding:4px}#frames button{flex:none;width:104px;padding:6px;min-height:0;display:grid;font-size:13px}#frames canvas{width:100%;background:#120c14}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:90vw;width:max-content;font-weight:500;z-index:9}
+#warn{background:var(--hot);color:var(--onhot);padding:14px 16px;border-radius:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:220px;overflow:auto;margin:8px 0}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+@media(min-width:860px){.app{grid-template-columns:1.1fr 1fr;align-items:start;padding:28px}header{grid-column:1/-1}#warn{grid-column:1/-1}.stage{position:sticky;top:20px}h1{font-size:44px}#status{flex-basis:auto}}
+</style></head><body>
+<main class="app">
+<header><h1>Hat Lights</h1><p id="status" role="status">No hat connected</p>
+<div class="row"><button id="connect" class="go">Connect hat</button><button id="all">Can't find it?</button></div></header>
+<div id="warn" hidden></div>
+<div class="stage">
+ <div class="hat"><svg viewBox="0 0 620 360" aria-hidden="true">
+  <path d="M92 262C70 110 180 22 310 22s240 88 218 240c-130-34-306-34-436 0Z" fill="#241a28"/>
+  <path d="M310 22c-46 40-66 90-70 118M310 22c46 40 66 90 70 118" fill="none" stroke="#4a3a50" stroke-width="3" stroke-dasharray="7 6"/>
+  <ellipse cx="310" cy="22" rx="20" ry="9" fill="#4a3a50"/>
+  <rect x="104" y="136" width="412" height="122" rx="14" fill="#120c14"/>
+  <path d="M92 262c130-34 306-34 436 0 34 22 52 46 48 62-90-46-442-46-532 0-4-16 14-40 48-62Z" fill="#37283d"/>
+  <path d="M74 296c110-36 362-36 472 0" fill="none" stroke="#6a5472" stroke-width="3" stroke-dasharray="7 6"/></svg>
+  <canvas id="view" role="img" aria-label="Preview of the hat's screen"></canvas></div>
+ <div class="send">
+  <div class="row"><button id="send" class="go" disabled>Send to hat</button></div>
+  <p class="note" id="hint"></p>
+  <div class="two">
+   <label>Hat's own movement<select id="mode"><option value="1">Stay still</option><option value="3">Scroll left</option><option value="4">Scroll right</option><option value="5">Scroll up</option><option value="6">Scroll down</option><option value="2">Blink</option></select></label>
+   <label>Preview colour<select id="tint"><option value="rainbow">Rainbow</option><option value="#ffffff">White</option><option value="#ff3b3b">Red</option><option value="#4dff6a">Green</option><option value="#56a8ff">Blue</option><option value="#ff6bd6">Pink</option><option value="#ffd23f">Yellow</option></select></label>
+   <label>Brightness<input type="range" id="light" min="1" max="100" value="60"></label>
+   </div>
+  <div class="speed"><label for="speed">Speed</label><label for="spd">Times normal</label><input type="range" id="speed" min="-3" max="3" step="0.02" value="0"><input type="number" id="spd" min="0.001" max="1000" step="any" value="1" inputmode="decimal">
+  <div class="row"><button data-s="0.01">Snail</button><button data-s="0.2">Slow</button><button data-s="1">Normal</button><button data-s="5">Fast</button><button data-s="50">Ludicrous</button></div></div>
+  <p class="note" id="spNote"></p></div>
+</div>
+<div class="panel">
+ <div class="tabs" role="tablist"><button role="tab" data-t="text">Text</button><button role="tab" data-t="picture">Picture</button><button role="tab" data-t="draw">Draw</button><button role="tab" data-t="styles">Styles</button><button role="tab" data-t="gallery">Gallery</button><button role="tab" data-t="faces">Faces</button><button role="tab" data-t="play">Play</button><button role="tab" data-t="pad">Controller</button><button role="tab" data-t="more">More</button></div>
+ <section id="t-text"><label>Your message<input type="text" id="msg" maxlength="80" autocomplete="off" value="HELLO!"></label>
+  <div class="row" id="fonts"><button data-f="pixel">Pixel</button><button data-f="bold">Bold</button><button data-f="big">Big + emoji</button></div>
+  <p class="note" id="fit"></p></section>
+ <section id="t-picture"><label class="drop" id="drop">Add a picture or GIF<small>Choose a file, drop it here, or paste it</small><input type="file" id="file" accept="image/*"></label>
+  <div id="picBox" hidden class="stack"><canvas id="crop" aria-label="Drag to move the picture"></canvas><p class="note" id="cropNote">Drag to choose the part you want.</p>
+  <div class="row" id="fits"><button data-p="fill">Fill screen</button><button data-p="fit">Show it all</button><button data-p="long">Scroll along it</button><button data-p="tour">Travel down it</button></div>
+  <label id="zoomL">Zoom<input type="range" id="zoom" min="1" max="8" step="0.05" value="1"></label>
+  <div class="row" id="looks"><button data-l="solid">Solid</button><button data-l="shade">Shaded dots</button><button data-l="edge">Outlines</button></div>
+  <label>How much lights up<input type="range" id="th" min="5" max="250" value="128"></label>
+  <div class="row"><button id="pInv">Swap light and dark</button><button id="pEdit">Touch up pixels</button><button id="pSave">Save to gallery</button></div></div></section>
+ <section id="t-styles"><p>Pick one movement, then stack up to four effects on top. They work on text, pictures and drawings.</p><p class="note">Careful around other people: Strobe, Blink, Light swap, Police and Lightning flash, and fast flashing can trigger seizures in some people.</p>
+  <div class="row"><button id="rand" class="go">Surprise me</button><button id="noStyle">Clear styles</button><button id="sSave">Save this look</button></div><p class="note" id="picked" role="status"></p>
+  <h2>Movement</h2><div class="gal" id="mvs"></div><h2>Effects</h2><div class="gal" id="fxs"></div></section>
+ <section id="t-draw"><canvas id="ed" aria-label="Pixel drawing grid"></canvas>
+  <div class="row"><button id="undo">Undo</button><button id="clear">Clear</button><button id="inv">Invert</button><button id="flip">Mirror</button></div>
+  <div class="row" aria-label="Move drawing"><button data-m="-1,0" aria-label="Move left">←</button><button data-m="1,0" aria-label="Move right">→</button><button data-m="0,-1" aria-label="Move up">↑</button><button data-m="0,1" aria-label="Move down">↓</button></div>
+  <h2>Frames</h2><div id="frames"></div>
+  <div class="row"><button id="add">Copy frame</button><button id="blank">Blank frame</button><button id="rem">Delete frame</button><button id="play">Play</button></div>
+  <label>Animation speed<input type="range" id="fps" min="1" max="12" value="4"></label>
+  <div class="row"><button id="live" aria-pressed="false">Draw live on hat</button><button id="save">Save to gallery</button></div>
+</section>
+ <section id="t-faces"><h2>Protogen faces</h2><p>Pick a face, then press Play on hat. They blink and move by themselves. Keys 1 to 9 and 0 swap between the first ten.</p>
+  <div class="row"><button id="fMic" aria-pressed="false">Mouth follows my voice</button><button id="fChat" aria-pressed="false">Pretend to talk</button></div>
+  <label>Voice sensitivity<input type="range" id="sens" min="2" max="40" value="12"></label>
+  <label class="check"><input type="checkbox" id="fShuffle">Change face every few seconds</label>
+  <div class="row"><button id="fKeep">Keep this face on the hat</button><button id="fEdit">Edit in Draw</button></div>
+  <div class="gal" id="faceList"></div></section>
+ <section id="t-play"><h2>Hat arcade</h2><div class="games" id="arcList"></div>
+  <div id="arcBox" class="stack" hidden><h2 id="aName"></h2><canvas id="arc" aria-label="Game screen"></canvas><p id="aHud"></p><div class="pad" id="aPad"></div><p class="note" id="aHow"></p><div class="row"><button id="aAgain">Restart</button><button id="aBack">All games</button></div>
+  <p class="note">The Speed slider changes the game speed too. Try Slow if you want to play by looking at the hat.</p></div>
+  <h2>Real Doom</h2><p>Run Doom in another window or browser tab, then pick it here. Your hat shows what the game shows.</p>
+  <div class="row"><button id="mStart" class="go">Pick a window</button></div><p class="note" id="mNote">Then press Play on hat. Keep the game's window visible, not minimised.</p>
+  <div id="mBox" class="stack" hidden><div class="row"><button data-ms="all">Squash it all in</button><button data-ms="mid">Middle strip</button></div><div class="row"><button data-ml="auto">Solid</button><button data-ml="shade">Shaded dots</button><button data-ml="edge">Outlines</button></div></div>
+  <h2>Slime Dungeon</h2><p>A tiny original shooter in the same spirit. It works on phones too.</p><div class="row"><button id="gStart" class="go">Start game</button></div>
+  <div id="gameBox" class="stack" hidden><canvas id="game" aria-label="Slime Dungeon game view"></canvas><p id="hud"></p>
+  <div class="pad"><button data-k="left">Turn left</button><button data-k="up">Go</button><button data-k="down">Back</button><button data-k="right">Turn right</button><button data-k="fire" class="go fire">Fire</button></div><p class="note">Keyboard: arrows or WASD to move, space to fire.</p></div></section>
+ <section id="t-gallery"><h2>Ready to wear</h2><div class="gal" id="gal"></div><h2>Your drawings</h2><div class="gal" id="mine"></div><p class="note" id="none">Nothing saved yet. Draw something, then press Save to gallery.</p></section>
+ <section id="t-pad"><h2>Controller</h2><p id="padState"></p><p class="note" id="padLast" role="status"></p>
+  <div id="padApp" class="stack"><h2>With your phone in your pocket</h2><p><b>Pocket mode</b> turns the screen black and ignores touches, and every button and stick keeps working.</p><div class="row"><button id="padPocket" class="go">Pocket mode</button></div>
+  <p><b>Background buttons</b> let the controller change your hat while you use other apps with the screen on. Android asks you to switch on Hat Lights under Accessibility. It only listens for buttons in this list. Sticks, and the arrow pad on some controllers, only work with this app open.</p><div class="row"><button id="padBg">Background buttons</button></div><p class="note" id="padBgState"></p></div>
+  <p class="note" id="padPc">On a computer, keep this page in front, because browsers stop reading controllers in hidden pages. Keyboard keys work here too.</p>
+  <h2>What each button does</h2><div class="row"><button id="padAdd">Add a button</button><button id="padReset">Use the starter set</button></div>
+  <p class="note">While a game is open, the arrows and left stick move, and A, X or RT is the main action.</p><div id="bindList"></div></section>
+ <section id="t-more"><h2>Hat controls</h2><div class="row"><button data-c="LEDON">Screen on</button><button data-c="LEDOFF">Screen off</button></div>
+  <label>Screen size<select id="size"><option value="36x5">36 × 5</option><option value="48x12">48 × 12</option><option value="64x16">64 × 16</option></select></label>
+  <p class="note">This sets itself when your hat connects. 64 × 16 is experimental.</p>
+  <h2>Animation height</h2><p>If animations sit too high or low on your hat, show the test box and nudge it until all four sides are visible.</p>
+  <div class="row"><button id="lineup">Show test box</button><button id="nUp">Move up</button><button id="nDown">Move down</button><span>Moved down <b id="nOut">3</b></span></div>
+  <h2>Refresh rate</h2><p>Connect your hat and start the test. The hat fills with light, then empties, over and over. Pick the fastest speed that still looks clean, with no stuck lines.</p>
+  <div class="row"><button id="tStart" class="go">Start speed test</button></div>
+  <label for="gapRow">Sending speed</label><div class="row" id="gapRow"><button data-g="15">Safe</button><button data-g="8">Quick</button><button data-g="4">Quicker</button><button data-g="0">Flat out</button></div>
+  <label for="packRow">Columns in each message</label><div class="row" id="packRow"><button data-pk="1">One</button><button data-pk="5">Bundle A</button><button data-pk="7">Bundle B</button></div>
+  <p class="note">The bundles are guesses that could be several times faster. If the hat only shows scattered lines or nothing, it doesn't understand them, so go back to One.</p><p id="rate" role="status"></p>
+  <label class="check"><input type="checkbox" id="backup">Use the backup way for styles</label><p class="note">Try this if the hat keeps showing its old message instead of your style. It sends each picture the same way as text. It stops after 10 minutes, because every picture is saved to the hat's memory.</p>
+  <h2>If it won't connect</h2><p>Close the Magic Display app completely, because the hat only talks to one app at a time. Then switch the hat off and on, hold it close, and press Connect hat.</p>
+  <details><summary>Connection log</summary><pre id="log"></pre><button id="copy">Copy log</button></details>
+  <p class="note">Independent project, not made by the Magic Display company. Protocol from BryanGEP/casco-led (MIT) and Liberated Bread (Apache 2.0). Font: Spleen by Frederic Cambus.</p></section>
+</div></main><div id="toast" role="status" hidden></div>
+<!--
+Spleen (font 6x12): Copyright (c) 2018-2026, Frederic Cambus. All rights reserved.
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+  * Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+  * Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+casco-led (font table and protocol):
+MIT License
+
+Copyright (c) 2026 Bryan Gael Esquivel Pérez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+-->
+<script>
+{
+const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>bell?bell(ms,r):setTimeout(r,ms));
+let bell=null;try{const w=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])'],{type:'text/javascript'}))),m=new Map();let n=0;
+ w.onmessage=e=>{const f=m.get(e.data);m.delete(e.data);f?.()};w.onerror=()=>{bell=null;for(const f of m.values())f();m.clear()};bell=(ms,r)=>{m.set(++n,r);w.postMessage([n,ms])}}catch{}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('hat.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('hat.'+k,JSON.stringify(v));return true}catch{return false}}};
+const FONT={"32":"000000000000000000","33":"0000007e8000000000","34":"000700000700000000","35":"1103f81103f8110000","36":"308488ffc488470000","37":"000318060180630000","38":"0303484c84a8310028","39":"000000700000000000","40":"0003f0408804804000","41":"0008048044083f0000","42":"0401500e00e0150040","43":"0400401f0040040000","44":"000004018000000000","45":"040040040040040000","46":"000000008000000000","47":"00c0300c0300c00000","48":"3f04484885083f0000","49":"0002087f8008000000","50":"238448448448388000","51":"210408488488370000","52":"7e00200201f8020000","53":"788488488488470000","54":"3f0488488488070000","55":"600400478480700000","56":"370488488488370000","57":"3804484484483f0000","58":"000000088000000000","59":"000004098000000000","60":"0000c0120210408000","61":"0a00a00a00a00a0000","62":"0004082101200c0000","63":"200400468480300000","64":"3f04084e84e83e8000","65":"3f84404404403f8000","66":"7f8488488488370000","67":"3f0408408408408000","68":"7f84084084083f0000","69":"3f0488488488408000","70":"3f8480480480400000","71":"3f04084884884f8000","72":"7f80800800807f8000","73":"0004087f8408000000","74":"0084087f0400000000","75":"7f8080080140638000","76":"7f0008008008008000","77":"7f83001803007f8000","78":"7f83000c00307f8000","79":"3f04084084083f0000","80":"7f8440440440380000","81":"3f040840840c3f4000","82":"7f84404404403b8000","83":"308488488488470000","84":"4004007f8400400000","85":"7f00080080087f8000","86":"7e00180180187e0000","87":"7f80300600307f8000","88":"638140080140638000","89":"7880480480487f0000","90":"438448488508608000","91":"000ffc804804804000","92":"c003000c003000c000","93":"000804804804ffc000","94":"100200400200100000","95":"004004004004004000","96":"000400200100000000","97":"0301481481480f8000","98":"7f81081081080f0000","99":"0f0108108108108000","100":"0f01081081087f8000","101":"0f01281281281e8000","102":"0803f8480480400000","103":"0f210a10a10a1f4000","104":"7f81001001000f8000","105":"0001005f8008000000","106":"0000040045f8000000","107":"7f80400a0110008000","108":"0007f0008008000000","109":"1f81001e01000f8000","110":"1f81001001000f8000","111":"0f01081081080f0000","112":"1ff1081081080f0000","113":"0f01081081081ff000","114":"0f8100100100180000","115":"088148148148130000","116":"1007f0108008000000","117":"1f00080080081f8000","118":"1e00100080101e0000","119":"1f80300600301f8000","120":"198060060060198000","121":"1f10090090091fe000","122":"108118128148188000","123":"0c00c0738804804000","124":"000000ffc000000000","125":"0008048047380c00c0","126":"020040020020040000","160":"000000000000000000","161":"0000005f8000000000","162":"0f01083fc108108000","163":"0583e8448448208000","164":"000168090090168000","165":"4002a01f82a0400000","166":"000000f3c000000000","167":"00027258948d272000","168":"000400000400000000","169":"3f04084e85284083f0","170":"0000905505503d0000","171":"060090108060090108","172":"040040040040070000","173":"000040040040000000","174":"3f04085e85484a83f0","175":"000400400400000000","176":"000300480480300000","177":"0880883e8088088000","178":"0002204604a0320000","179":"0002404205202c0000","180":"000100200400000000","181":"1fe0080081f0008000","182":"3004807f84007f8000","183":"000000040000000000","184":"000001006000000000","185":"0002207e0020000000","186":"000390450450390000","187":"108090060108090060","188":"408f9003c04408f104","189":"408f90029053095109","190":"488850a7c5c408f104","191":"030048588008010000","192":"1f8a406402401f8000","193":"1f8240640a401f8000","194":"1f8640a406401f8000","195":"5f8a406406409f8000","196":"1f8a40240a401f8000","197":"1f8640a406401f8000","198":"3f84407f8448448000","199":"3f040940e408408000","200":"1f0a48648248208000","201":"1f0248648a48208000","202":"1f0648a48648208000","203":"1f0a48248a48208000","204":"000a087f8208000000","205":"0002087f8a08000000","206":"000608bf8608000000","207":"000a083f8a08000000","208":"0807f84884083f0000","209":"7f8980460418bf8000","210":"1f0a086082081f0000","211":"1f0208608a081f0000","212":"1f0608a086081f0000","213":"5f0a086086089f0000","214":"1f0a08208a081f0000","215":"0001200c00c0120000","216":"3f44284c8508bf0000","217":"3f08084080083f8000","218":"3f00084088083f8000","219":"3f04088084083f8000","220":"3f08080088083f8000","221":"3880484488483f0000","222":"3fc1081081080f0000","223":"3f8410488348030000","224":"0301489485480f8000","225":"0301485489480f8000","226":"0305489485480f8000","227":"4309485485488f8000","228":"0305481485480f8000","229":"030548b485480f8000","230":"1301480f81281e8000","231":"0f010910e108108000","232":"0f01289285281e8000","233":"0f01285289281e8000","234":"0f05289285281e8000","235":"0f05281285281e8000","236":"0001009f8408000000","237":"0001005f8808000000","238":"0005009f8408000000","239":"0005001f8408000000","240":"af0508b081080f0000","241":"5f89005005008f8000","242":"0f01089085080f0000","243":"0f01085089080f0000","244":"0f05089085080f0000","245":"4f09085085088f0000","246":"0f05081085080f0000","247":"040040150040040000","248":"0f41281481882f0000","249":"1f00088084081f8000","250":"1f00084088081f8000","251":"1f04088084081f8000","252":"1f04080084081f8000","253":"1f10094098091fe000","254":"7fe1081081080f0000","255":"1f14090094091fe000"};
+const SMALL={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247',0:'75557',1:'26227',2:'61247',3:'61216',4:'55711',5:'74616',6:'34757',7:'71222',8:'75757',9:'75716','!':'22202','?':'61202','.':'00002',',':'00024',':':'02020','-':'00700','+':'02720',"'":'22000','/':'11244',' ':'00000','&':'25253','#':'57575','(':'12221',')':'42224','=':'07070','*':'52525','%':'51245','_':'00007','<':'12421','>':'42124',';':'02024','"':'55000','$':'36363','@':'75747','♥':'57720','❤':'57720','~':'03600','^':'25000'};
+let W=36,H=5;
+// A frame is {w,d}: d holds w*H pixels, row by row, 0 or 1.
+const mk=(w=W)=>({w,d:new Uint8Array(w*H)}),dup=f=>({w:f.w,d:f.d.slice()}),at=(f,x,y)=>x>=0&&y>=0&&x<f.w&&y<H?f.d[y*f.w+x]:0;
+const put=(f,x,y,v=1)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<f.w&&y<H)f.d[y*f.w+x]=v};
+let frames=[mk()],cur=0,playing=false,undo=[],tab='text',font=store.get('font','bold'),strip=null;
+const shown=()=>strip||frames[cur];
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,4200)}
+function log(...a){$('log').textContent=($('log').textContent+new Date().toLocaleTimeString()+'  '+a.join(' ')+'\n').split('\n').slice(-300).join('\n')}
+
+// ---------- Animation styles ----------
+// t is in "beats": seconds at 1x speed. A movement picks where each pixel comes from; an effect changes the finished picture.
+const fl=Math.floor,rd=Math.round,sin=Math.sin,M=(v,n)=>((v%n)+n)%n,tri=t=>1-Math.abs(M(t,2)-1),ease=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p)};
+const rnd=(a,b=0,c=0)=>{const v=sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-fl(v)};
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],bay=(x,y)=>(BAYER[(M(y,4))*4+M(x,4)]+.5)/16;
+const wrap=(s,x,y)=>at(s,M(x,s.w),y),mapF=fn=>{const f=mk();for(let y=0;y<H;y++)for(let x=0;x<W;x++)f.d[y*W+x]=fn(x,y)?1:0;return f};
+const view=(s,t)=>s.w>W?mapF((x,y)=>wrap(s,x+fl(t*12),y)):s;
+const turn=(v,x,y,sx,sy,a=0)=>{const dx=x-W/2+.5,dy=y-H/2+.5,c=Math.cos(a),n=sin(a),px=(dx*c+dy*n)/(sx||1e-4),py=(-dx*n+dy*c)/(sy||1e-4);return at(v,rd(px+W/2-.5),rd(py+H/2-.5))};
+// [name, fn(s = whole picture, v = the part on screen, t, x, y)]
+const MOVES=[
+['Scroll left',(s,v,t,x,y)=>wrap(s,x+fl(t*12),y)],
+['Scroll right',(s,v,t,x,y)=>wrap(s,x-fl(t*12),y)],
+['Elevator up',(s,v,t,x,y)=>at(v,x,M(y+fl(t*6),H))],
+['Elevator down',(s,v,t,x,y)=>at(v,x,M(y-fl(t*6),H))],
+['Diagonal',(s,v,t,x,y)=>wrap(s,x+fl(t*10),M(y+fl(t*5),H))],
+['Side to side',(s,v,t,x,y)=>s.w>W?at(s,x+rd(tri(t*12/(s.w-W))*(s.w-W)),y):at(v,x+rd((tri(t)-.5)*16),y)],
+['Bounce',(s,v,t,x,y)=>at(v,x,y+rd(Math.abs(sin(t*4))*H*(H<8?.4:.6)))],
+['Hop along',(s,v,t,x,y)=>wrap(s,x+fl(t*10),y+rd(Math.abs(sin(t*6))*H/3))],
+['Wavy ride',(s,v,t,x,y)=>wrap(s,x+fl(t*12),y+rd(sin(x/5+t*4)*H/6))],
+['Roller coaster',(s,v,t,x,y)=>wrap(s,x+fl(t*16),y+rd(sin(x/W*6+t*2)*H/2))],
+['Page by page',(s,v,t,x,y)=>{const p=t*.6;return wrap(s,x+rd((fl(p)+ease((p-fl(p)-.6)*2.5))*W),y)}],
+['Slide in',(s,v,t,x,y)=>{const p=M(t,4);return at(v,x-rd((1-ease(p))*W)+rd(ease(p-3)*W),y)}],
+['Drop in',(s,v,t,x,y)=>{const p=M(t,4)*20-x*.6;return at(v,x,y+Math.max(0,rd(H*(1-p/8)))+Math.max(0,rd((M(t,4)-3.5)*H*2)))}],
+['Typewriter',(s,v,t,x,y)=>{const p=fl(M(t*14,W+24));return x<p?at(v,x,y):x===p&&p<W}],
+['Spin',(s,v,t,x,y)=>turn(v,x,y,1,1,t*2)],
+['Coin spin',(s,v,t,x,y)=>turn(v,x,y,Math.cos(t*3),1)],
+['Backflip',(s,v,t,x,y)=>turn(v,x,y,1,Math.cos(t*3))],
+['Pulse',(s,v,t,x,y)=>{const k=1+.35*sin(t*5);return turn(v,x,y,k,k)}],
+['Fly at you',(s,v,t,x,y)=>{const p=M(t,3),k=p<1?ease(p):p>2.4?1+(p-2.4)*8:1;return turn(v,x,y,k,k)}],
+['Shiver',(s,v,t,x,y)=>at(v,x+rd(rnd(fl(t*14))*2-1),y+rd(rnd(fl(t*14),9)*2-1))],
+['Earthquake',(s,v,t,x,y)=>at(v,x+rd((rnd(y,fl(t*12))-.5)*7),y)],
+['Swing',(s,v,t,x,y)=>at(v,x+rd(y*sin(t*3)*.8),y)],
+['Jelly',(s,v,t,x,y)=>at(v,x+rd(sin(y*.8+t*6)*2),y)],
+['Squash',(s,v,t,x,y)=>{const k=.65+.35*Math.cos(t*5);return at(v,x,rd(H-1-(H-1-y)/k))}],
+['Split lanes',(s,v,t,x,y)=>wrap(s,x+(y<H/2?1:-1)*fl(t*10),y)],
+['Zip together',(s,v,t,x,y)=>at(v,x+(y%2?1:-1)*rd((1-ease(tri(t*.5)*2))*W),y)],
+['Teeth',(s,v,t,x,y)=>at(v,x,y+(fl(x/3)%2?1:-1)*rd((1-ease(tri(t*.5)*2))*H))],
+['Slot machine',(s,v,t,x,y)=>{const b=fl(x/6),p=M(t,5),stop=1+b*.3;return at(v,x,p<stop?M(y+fl((stop-p)*20),H):y)}],
+['Mirror dance',(s,v,t,x,y)=>at(v,fl(t*2)%2?W-1-x:x,y+(fl(t*4)%2))],
+['Orbit',(s,v,t,x,y)=>at(v,x+rd(sin(t*4)*5),y+rd(Math.cos(t*4)*H/5))],
+['Conveyor rows',(s,v,t,x,y)=>wrap(s,x+fl(t*(5+rnd(y)*14)),y)],
+['Tornado',(s,v,t,x,y)=>at(v,x+rd(sin(t*5+y*.5)*(H-y)*.9),y)],
+];
+// [name, fn(v = picture so far, t, x, y, a = this pixel now)]
+const EFFECTS=[
+['Blink',(v,t,x,y,a)=>a&&M(t,1)<.6],
+['Strobe',(v,t,x,y,a)=>a&&M(t*8,1)<.5],
+['Light swap',(v,t,x,y,a)=>a^(M(t,2)<1)],
+['Breathe',(v,t,x,y,a)=>a&&bay(x,y)<.55+.5*sin(t*3)],
+['Twinkle',(v,t,x,y,a)=>a&&rnd(x,y,fl(t*5))>.25],
+['Sparkles',(v,t,x,y,a)=>a^(rnd(x,y,fl(t*6))>.96)],
+['Snow',(v,t,x,y,a)=>a||rnd(x+rd(sin(t+y/3)),y-fl(t*4))>.95],
+['Rain',(v,t,x,y,a)=>a||(rnd(x)>.6&&M(y-fl(t*14)+fl(rnd(x,3)*40),H+8)<2)],
+['Starfield',(v,t,x,y,a)=>a||rnd(M(x+fl(t*(4+fl(rnd(y)*4)*5)),97),y)>.95],
+['Glitch',(v,t,x,y,a)=>{const k=fl(t*10);return rnd(k)>.6&&rnd(fl(y/2),k)>.5?at(v,x+rd((rnd(y,k)-.5)*14),y):a}],
+['TV static',(v,t,x,y,a)=>rnd(x,y,fl(t*12))>.82?!a:a],
+['Wipe',(v,t,x,y,a)=>{const p=M(t*.5,2)*(W+4);return a&&(p<W+4?x<p:x>=p-W-4)}],
+['Curtains',(v,t,x,y,a)=>{const d=ease(tri(t*.5)*1.6)*W/2;return Math.abs(x-W/2+.5)<d?a:x%2}],
+['Blinds',(v,t,x,y,a)=>a&&M(x,6)<tri(t*.6)*9],
+['Shutters',(v,t,x,y,a)=>a&&M(y,4)<tri(t*.6)*6],
+['Dissolve',(v,t,x,y,a)=>a&&rnd(x,y)<tri(t*.5)*1.4],
+['Iris',(v,t,x,y,a)=>a&&Math.hypot(x-W/2+.5,(y-H/2+.5)*2)<tri(t*.5)*W*.85],
+['Spotlight',(v,t,x,y,a)=>{const d=Math.hypot(x-(W/2+sin(t*1.5)*W*.42),y-H/2+.5);return d<H*.55?a:a&&bay(x,y)<.2}],
+['Scanner',(v,t,x,y,a)=>a^(Math.abs(x-tri(t*.8)*(W-1))<2.5)],
+['Scan line',(v,t,x,y,a)=>a^(y===fl(M(t*8,H)))],
+['Magnifier',(v,t,x,y,a)=>{const c=tri(t*.4)*(W-1),r=H*.7;return Math.abs(x-c)<r?at(v,rd(c+(x-c)/1.7),rd(H/2-.5+(y-H/2+.5)/1.7)):a}],
+['Checker flip',(v,t,x,y,a)=>a^((fl(x/4)+fl(y/4)+fl(t*2))%2)],
+['Stripes',(v,t,x,y,a)=>a^(M(x+y-fl(t*8),12)<4)],
+['Marquee lights',(v,t,x,y,a)=>{const e=x===0||y===0||x===W-1||y===H-1;return e?M((y===0?x:x===W-1?W+y:y===H-1?2*W+H-x:2*W+2*H-y)-fl(t*8),4)<2:a}],
+['Outline',(v,t,x,y,a)=>!a&&(at(v,x-1,y)||at(v,x+1,y)||at(v,x,y-1)||at(v,x,y+1))],
+['Hollow pulse',(v,t,x,y,a)=>M(t,1)<.5?a:!a&&(at(v,x-1,y)||at(v,x+1,y)||at(v,x,y-1)||at(v,x,y+1))],
+['Echo',(v,t,x,y,a)=>a||((x+y)%2&&at(v,x-rd(2+2*sin(t*4)),y-1))],
+['Water',(v,t,x,y,a)=>a^(y>H*.55+sin(x/4+t*4)*1.6)],
+['Fill up',(v,t,x,y,a)=>a^(H-1-y<tri(t*.4)*(H+1)-.5)],
+['Melt',(v,t,x,y,a)=>{const p=M(t,4);return at(v,x,y-rd(Math.max(0,p-1.5+rnd(x)*.8)*rnd(x,5)*H))}],
+['Explode',(v,t,x,y,a)=>{const p=Math.max(0,tri(t*.4)*1.8-.8);if(!p)return a;const k=1+p*3,sx=(x-W/2)/k+W/2,sy=(y-H/2)/k+H/2;return at(v,rd(sx),rd(sy))&&rnd(x,y)<1/k}],
+['Ripple',(v,t,x,y,a)=>{const d=Math.hypot(x-W/2,(y-H/2)*2);return at(v,x,y+rd(sin(d/3-t*7)*1.5))}],
+['Bend',(v,t,x,y,a)=>at(v,x,y+rd(sin(x/6+t*4)*H/6))],
+['Equaliser',(v,t,x,y,a)=>{const b=fl(x/4);return a^(x%4<3&&H-1-y<H*(.35+.3*sin(b*1.7+t*6)+.2*sin(b*.9-t*9)))}],
+['Code rain',(v,t,x,y,a)=>{const k=M(fl(t*9*(.6+rnd(x)))+fl(rnd(x,7)*30)-y,H*2);return k===0||(a&&k<H*1.2)||(k<4&&rnd(x,y,fl(t*5))>.6)}],
+['Fireworks',(v,t,x,y,a)=>{let o=a;for(let i=0;i<3;i++){const q=t*.8+i/3,n=fl(q),r=(q-n)*H*.9,d=Math.hypot(x-rnd(n,i)*W,y-(.2+rnd(i,n)*.6)*H);if(Math.abs(d-r)<.6&&(x+y)%2===0)o=!a}return o}],
+['Bubbles',(v,t,x,y,a)=>{let o=a;for(let i=0;i<7;i++){const cy=H+3-M(t*(3+rnd(i)*4)+rnd(i,2)*30,H+6),d=Math.hypot(x-rnd(i,1)*W-sin(t*2+i),y-cy);if(Math.abs(d-1.6)<.55)o=!a}return o}],
+['Bouncy ball',(v,t,x,y,a)=>a^(Math.hypot(x-tri(t*.5)*(W-3)-1,y-(H-2-Math.abs(sin(t*4))*(H-4)))<1.8)],
+['Snake',(v,t,x,y,a)=>{const r=fl(y/2),i=r*W+(r%2?W-1-x:x);return a^(M(fl(t*30)-i,W*Math.ceil(H/2))<14&&y%2===0)}],
+['Lightning',(v,t,x,y,a)=>{const k=fl(t*6);if(rnd(k)<.75)return a;let c=rnd(k,1)*W;for(let j=0;j<=y;j++)c+=(rnd(k,j,2)-.5)*5;return Math.abs(x-c)<1||!a&&rnd(k,4)>.7}],
+['Loading bar',(v,t,x,y,a)=>y>=H-2?x<M(t*.3,1)*W:a],
+['Mirror',(v,t,x,y,a)=>at(v,x<W/2?x:W-1-x,y)],
+['Kaleidoscope',(v,t,x,y,a)=>at(v,M((x<W/2?x:W-1-x)+fl(t*6),W),y<H/2?y:H-1-y)],
+['Chunky pixels',(v,t,x,y,a)=>{const k=1+rd(tri(t*.7)*3);return at(v,fl(x/k)*k+(k>>1),fl(y/k)*k+(k>>1))}],
+['Heartbeat',(v,t,x,y,a)=>{const p=M(t*1.2,1),k=p<.12||(p>.25&&p<.37)?1.3:1;return turn(v,x,y,k,k)}],
+['Police',(v,t,x,y,a)=>a^(M(t*3,1)<.5&&(fl(t*1.5)%2?x<W/2:x>=W/2))],
+['Laser',(v,t,x,y,a)=>{const p=M(t*16,W+20);return x<p?a:y===fl(H/2)&&x<p+10}],
+['Upside down',(v,t,x,y,a)=>at(v,x,H-1-y)],
+];
+let mv=null,fx=[],clk=0,wall=performance.now();
+const speedNow=()=>+$('spd').value||1;
+// One clock for the preview and the hat, so they always match.
+function time(){const n=performance.now();clk+=Math.min(2000,n-wall)/1000*speedNow();wall=n;return clk}
+const source=t=>feed?feed(t):strip||(playing?frames[fl(t*$('fps').value)%frames.length]:frames[cur]);
+function styled(s,m,list,t){let v=view(s,t);if(m!==null){const g=MOVES[m][1],o=v;v=mapF((x,y)=>g(s,o,t,x,y))}
+ for(const i of list){const g=EFFECTS[i][1],o=v;v=mapF((x,y)=>g(o,t,x,y,at(o,x,y)))}return v}
+const appRun=()=>!!feed||mv!==null||fx.length>0||(playing&&!strip&&frames.length>1);
+
+// ---------- Drawing pixels on screen ----------
+const colour=x=>$('tint').value==='rainbow'?`hsl(${x/W*320} 100% 62%)`:$('tint').value;
+function paint(c,f,s,ox=0,oy=0,grid=false,on=true){
+ c.width=W*s;c.height=H*s;const g=c.getContext('2d');
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=0;
+  if(on){let sx=x+ox,sy=y+oy;if(ox)sx=((sx%f.w)+f.w)%f.w;if(oy)sy=((sy%H)+H)%H;v=at(f,sx,sy)}
+  g.fillStyle=v?colour(x):grid?'#33263a':'#261b2b';g.beginPath();g.arc((x+.5)*s,(y+.5)*s,s*(v?.44:grid?.4:.3),0,7);g.fill()}}
+let off=0,last=0,thumbAt=0;const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function loop(n){requestAnimationFrame(loop);if(n-last<50)return;last=n;const t=time();
+ if(playing&&!strip&&frames.length>1){const c=fl(t*$('fps').value)%frames.length;if(c!==cur){cur=c;if(tab==='draw')mark()}}
+ if(appRun())paint($('view'),calm.matches?view(source(t),0):styled(source(t),mv,fx,t),12);
+ else{const m=+$('mode').value,o=calm.matches?0:fl(t*12);paint($('view'),shown(),12,m===3?o:m===4?-o:0,m===5?o:m===6?-o:0,false,m!==2||calm.matches||M(t,1)<.5)}
+ if((tab==='styles'||tab==='faces')&&n-thumbAt>130){thumbAt=n;thumbs(calm.matches?.7:n/1000,tab==='faces'?faceTiles:tiles)}}
+function drawEd(){paint($('ed'),frames[cur],Math.max(14,Math.floor(960/W)),0,0,true)}
+function mark(){drawEd();[...$('frames').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur))}
+function drawFrames(){$('frames').replaceChildren(...frames.map((f,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');paint(c,f,3);b.append(c,'Frame '+(i+1));b.onclick=()=>{playing=false;cur=i;refresh();pushLive()};return b}))}
+function refresh(){if(!frames[cur])cur=0;drawFrames();mark();buttons()}
+function keep(){undo.push({fr:frames.map(dup),cur});if(undo.length>60)undo.shift()}
+const persist=()=>store.set('work',{W,H,frames:frames.map(enc)});
+const enc=f=>f.d.join(''),dec=s=>({w:s.length/H,d:Uint8Array.from(s,Number)});
+
+// ---------- Text ----------
+function textFrame(t,kind){
+ let cols=[];
+ if(kind==='big'&&H>=12){const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),ft=`900 ${Math.round(H*1.28)}px Rubik,Arial Black,system-ui,sans-serif`;
+  g.font=ft;c.width=Math.max(1,Math.ceil(g.measureText(t).width)+2);c.height=H;g.font=ft;g.fillStyle='#fff';g.textBaseline='alphabetic';g.fillText(t,1,H-(H>8?1:0));
+  const p=g.getImageData(0,0,c.width,H).data;for(let x=0;x<c.width;x++)cols.push(Array.from({length:H},(_,y)=>{const i=(y*c.width+x)*4;return p[i+3]>110&&Math.max(p[i],p[i+1],p[i+2])>90?1:0}))}
+ else for(const ch of t){
+  if(H<12){const r=SMALL[ch.toUpperCase()]||SMALL['?'];for(const x of kind==='pixel'?[0,1,2]:kind==='bold'?[0,0,1,2,2]:[0,0,1,1,2,2])cols.push(Array.from({length:H},(_,y)=>y<5?(+r[y]>>(2-x))&1:0));cols.push(Array(H).fill(0));continue}
+  const h=FONT[ch.codePointAt(0)]||FONT[63];let g=Array.from({length:6},(_,x)=>parseInt(h.substr(x*3,3),16));
+  if(kind==='bold')g=[...g,0].map((v,i,a)=>v|(i?a[i-1]:0));
+  const top=Math.floor((H-12)/2);g.forEach(v=>cols.push(Array.from({length:H},(_,y)=>y>=top&&y<top+12?(v>>(11-y+top))&1:0)))}
+ const empty=c=>!c.some(Boolean);while(cols.length&&empty(cols[0]))cols.shift();while(cols.length&&empty(cols.at(-1)))cols.pop();
+ const long=cols.length>W,w=long?cols.length+10+cols.length%2:W,f=mk(w),x0=long?0:Math.floor((W-cols.length)/2);
+ cols.forEach((c,x)=>c.forEach((v,y)=>{if(v)f.d[y*w+x+x0]=1}));return{f,long}}
+function applyText(pick=true){
+ const{f,long}=textFrame($('msg').value,font);strip=f;playing=false;off=0;
+ if(pick)$('mode').value=long?'3':'1';
+ $('fit').textContent=long?'Too long to sit still, so it scrolls.':'Fits on the screen. You can still make it scroll.';
+ [['pixel','Pixel','Small'],['bold','Bold','Wide'],['big','Big + emoji','Extra wide']].forEach(([k,a,b])=>document.querySelector(`[data-f=${k}]`).textContent=H<12?b:a);
+ document.querySelectorAll('#fonts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===font));
+ store.set('msg',$('msg').value);store.set('font',font);buttons()}
+
+// ---------- Styles tab ----------
+const tiles=[];
+function tile(box,name,run,pick){const b=document.createElement('button'),c=document.createElement('canvas');c.className='th';b.append(c,name);b.onclick=pick;$(box).append(b);tiles.push({b,c,run})}
+MOVES.forEach((m,i)=>tile('mvs',m[0],(s,t)=>styled(s,i,[],t),()=>{mv=mv===i?null:i;pickedStyle()}));
+EFFECTS.forEach((e,i)=>tile('fxs',e[0],(s,t)=>styled(s,null,[i],t),()=>{if(fx.includes(i))fx=fx.filter(k=>k!==i);else if(fx.length>3)return toast('Four effects is the most. Tap one to take it off.');else fx.push(i);pickedStyle()}));
+function thumbs(t,list=tiles){const s=list===tiles?source(clk):null,top=innerHeight;for(const{b,c,run}of list){const r=b.getBoundingClientRect();if(r.bottom<0||r.top>top)continue;
+ if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d'),im=g.createImageData(W,H),f=run(s,t);
+ for(let i=0;i<W*H;i++){im.data.set(f.d[i]?tintRGB[i%W]:[38,27,43],i*4);im.data[i*4+3]=255}g.putImageData(im,0,0)}}
+let tintRGB=[];function mixTint(){const c=document.createElement('canvas');c.width=W;c.height=1;const g=c.getContext('2d');for(let x=0;x<W;x++){g.fillStyle=colour(x);g.fillRect(x,0,1,1)}const d=g.getImageData(0,0,W,1).data;tintRGB=Array.from({length:W},(_,x)=>[...d.slice(x*4,x*4+3)])}
+const styleName=()=>[mv===null?[]:MOVES[mv][0],...fx.map(i=>EFFECTS[i][0])].flat().join(' + ');
+function pickedStyle(){tiles.forEach((o,i)=>o.b.setAttribute('aria-pressed',i<MOVES.length?mv===i:fx.includes(i-MOVES.length)));$('picked').textContent=styleName()?'On now: '+styleName():'No styles picked yet.';store.set('style',{mv,fx});buttons()}
+$('noStyle').onclick=()=>{mv=null;fx=[];pickedStyle()};
+$('rand').onclick=()=>{mv=fl(Math.random()*MOVES.length);fx=[];const n=1+fl(Math.random()*2);while(fx.length<n){const i=fl(Math.random()*EFFECTS.length);if(!fx.includes(i))fx.push(i)}pickedStyle();toast(styleName())};
+
+// ---------- Gallery ----------
+const art=(f,rows)=>{const h=rows.length,w=rows[0].length,cx=Math.floor((W-w)/2),cy=Math.floor((H-h)/2);rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='#')put(f,cx+x,cy+y)}))};
+const HEART=['.##...##.','####.####','#########','#########','.#######.','..#####..','...###...','....#....'],HEARTS=['.#.#.','#####','#####','.###.','..#..'];
+const EYES=['.#####.','#######','#######','#######','.#####.'],SHUT=['.......','.......','#######','.......','.......'],GRIN=['..##...##..','..##...##..','...........','##.......##','.#########.'],WINK=['..##.......','..##..####.','...........','##.......##','.#########.'];
+const stamp=(f,rows,cx,v=1)=>rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='#')put(f,cx+x,y,v)}));
+const film=(n,fn)=>Array.from({length:n},(_,i)=>{const f=mk();fn(f,i);return f});
+const GAL=[
+['Heartbeat',4,()=>film(4,(f,i)=>{if(H<8)[4,15,26].forEach((x,k)=>stamp(f,(i+k)%2?HEARTS:['.....','.#.#.','.###.','..#..','.....'],x));else art(f,i%2?HEARTS:HEART)})],
+['Blinking eyes',5,()=>film(10,(f,i)=>{if(H<8){for(const x of[8,21]){stamp(f,i===8?SHUT:EYES,x);if(i!==8)for(let a=0;a<2;a++)for(let b=1;b<4;b++)put(f,x+(i<3?3:i<6?1:4)+a,b,0)}return}for(const s of[-1,1]){const cx=W/2-.5+s*W/5,shut=i===8,r=H/2-1,dx=i<3?0:i<6?-2:2;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const a=(x-cx)/(r*1.35),b=(y-H/2+.5)/(shut?.8:r);if(a*a+b*b<=1&&(shut||Math.hypot(x-cx-dx,y-H/2+.5)>H/5))put(f,x,y)}}})],
+['Equaliser',7,()=>film(12,(f,i)=>{for(let b=0;b<W/4;b++){const h=1+(H-1)*(.5+.3*Math.sin(b*1.7+i*Math.PI/3)+.2*Math.sin(b*.9-i*Math.PI/2));for(let y=0;y<h;y++)for(let x=0;x<3;x++)put(f,b*4+x,H-1-y)}})],
+['Wave',8,()=>film(12,(f,i)=>{for(let x=0;x<W;x++){const y=(H-2)/2*(1+Math.sin(x/W*4*Math.PI-i*Math.PI/6));put(f,x,y);put(f,x,y+1)}})],
+['Arrows',8,()=>film(8,(f,i)=>{for(let x=0;x<W;x++)for(let y=0;y<H;y++)if((((x+Math.abs(y-(H-1)/2)-i)%8)+8)%8<3)put(f,x,y)})],
+['Rain',8,()=>film(H,(f,i)=>{for(let x=0;x<W;x+=2)for(let k=0;k<3;k++)put(f,x,(x*7+i+k)%H)})],
+['Twinkle',4,()=>film(6,(f,i)=>{for(let k=0;k<W/3;k++){const x=(k*17+5)%W,y=(k*29+3)%H,p=(k+i)%6;if(p<3)put(f,x,y);if(p===1)[[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>put(f,x+d[0],y+d[1]))}})],
+['Smile',2,()=>film(4,(f,i)=>{if(H<8)return art(f,i===3?WINK:GRIN);const c=W/2-.5,e=H/4;for(const s of[-1,1])for(let y=0;y<(i===3?1:Math.max(2,H/4));y++)for(let x=0;x<2;x++)put(f,c+s*4+x-.5,e+y-1+(i===3?1:0));for(let x=-8;x<=8;x++){const y=H-1.5-(x*x)/64*(H/3.5);put(f,c+x,y);if(H>8)put(f,c+x,y-1)}})],
+['Heart parade',6,()=>film(9,(f,i)=>{for(let x=i-9;x<W;x+=9)HEARTS.forEach((r,y)=>[...r].forEach((c,k)=>{if(c==='#')put(f,x+k,y+fl((H-5)/2))}))})],
+['Checkers',2,()=>film(2,(f,i)=>{const s=Math.max(2,Math.floor(H/4));for(let y=0;y<H;y++)for(let x=0;x<W;x++)if((Math.floor(x/s)+Math.floor(y/s)+i)%2)put(f,x,y)})],
+['Sweep',8,()=>film(16,(f,i)=>{const p=(i<8?i:16-i)/8*(W-6);for(let x=0;x<6;x++)for(let y=0;y<H;y++)put(f,p+x,y)})]];
+function use(fs,fps,st){keep();if(fs[0].w>W){strip=dup(fs[0]);playing=false;if(st)setStyle(st);$('mode').value='3';buttons();return}frames=fs.map(dup);cur=0;strip=null;if(st)setStyle(st);$('fps').value=fps;$('mode').value='1';playing=frames.length>1;refresh();persist()}
+function setStyle(st){mv=st.mv;fx=[...st.fx];setSpeed(st.speed);pickedStyle()}
+function card(name,fs,fps,del,st){const d=document.createElement('div'),b=document.createElement('button'),c=document.createElement('canvas');paint(c,fs[0],4);b.append(c,name);b.onclick=()=>{use(fs,fps,st);toast(name+' is on the preview')};d.append(b);if(del){const x=document.createElement('button');x.className='del';x.textContent='Delete';x.onclick=()=>{if(x.dataset.sure)return del();x.dataset.sure=1;x.textContent='Tap again to delete'};d.append(x)}return d}
+function gallery(){$('gal').replaceChildren(...GAL.map(([n,s,g])=>card(n,g(),s)));
+ const m=store.get('mine',[]).filter(d=>d.W===W&&d.H===H);$('none').hidden=m.length>0;
+ $('mine').replaceChildren(...m.map(d=>card(d.name,d.frames.map(dec),d.fps,()=>{store.set('mine',store.get('mine',[]).filter(o=>o.id!==d.id));gallery()},d.st)))}
+
+// ---------- Editor ----------
+let pen=null;
+const cell=e=>{const r=$('ed').getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*W),Math.floor((e.clientY-r.top)/r.height*H)]};
+function line(a,b,v){const n=Math.max(1,Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));for(let i=0;i<=n;i++)put(frames[cur],a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,v)}
+$('ed').onpointerdown=e=>{playing=false;strip=null;keep();const c=cell(e);pen={v:at(frames[cur],...c)?0:1,c};try{$('ed').setPointerCapture(e.pointerId)}catch{}line(c,c,pen.v);drawEd();pushLive();buttons()};
+$('ed').onpointermove=e=>{if(!pen)return;const c=cell(e);line(pen.c,c,pen.v);pen.c=c;drawEd();pushLive()};
+$('ed').onpointerup=$('ed').onpointercancel=()=>{if(pen){pen=null;refresh();persist()}};
+function edit(fn){playing=false;strip=null;keep();fn();refresh();persist();pushLive()}
+const remap=g=>{const o=frames[cur],n=mk();for(let y=0;y<H;y++)for(let x=0;x<W;x++)n.d[y*W+x]=g(o,x,y);frames[cur]=n};
+$('undo').onclick=()=>{const u=undo.pop();if(!u)return toast('Nothing to undo');frames=u.fr;cur=u.cur;strip=null;playing=false;refresh();persist();pushLive()};
+$('clear').onclick=()=>edit(()=>frames[cur]=mk());$('inv').onclick=()=>edit(()=>remap((o,x,y)=>1-at(o,x,y)));$('flip').onclick=()=>edit(()=>remap((o,x,y)=>at(o,W-1-x,y)));
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.m.split(',').map(Number);edit(()=>remap((o,x,y)=>at(o,(x-a+W)%W,(y-c+H)%H)))});
+const insert=f=>{if(frames.length>=60)return toast('60 frames is the limit');edit(()=>frames.splice(++cur,0,f))};
+$('add').onclick=()=>insert(dup(frames[cur]));$('blank').onclick=()=>insert(mk());
+$('rem').onclick=()=>edit(()=>{if(frames.length>1){frames.splice(cur,1);cur=Math.max(0,cur-1)}else frames[0]=mk()});
+$('play').onclick=()=>{if(frames.length<2)return toast('Add a second frame first');strip=null;playing=!playing;buttons()};
+function saveIt(){const m=store.get('mine',[]);m.unshift({id:Date.now(),name:styleName()||'Drawing '+(m.length+1),W,H,fps:+$('fps').value,frames:(feed?[source(clk)]:strip?[strip]:frames).map(enc),st:{mv,fx,speed:speedNow()}});toast(store.set('mine',m)?'Saved to your gallery':'This browser would not save it');gallery()}
+for(const i of['save','pSave','sSave'])$(i).onclick=saveIt;
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&tab==='draw'){e.preventDefault();$('undo').click()}});
+
+// ---------- Pictures and GIFs ----------
+let pics=null,pic={fit:'fill',look:'solid',inv:false,cx:.5,cy:.5};
+async function loadPic(f){if(!f)return;try{const got=[];let fps=4;
+ // Keep a small copy of every frame. Dark art on a see-through background gets a white backing so it stays visible.
+ const add=(img,w,h)=>{const k=Math.min(1,500/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,rd(w*k));c.height=Math.max(1,rd(h*k));const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,c.width,c.height);
+  const d=g.getImageData(0,0,c.width,c.height).data;let clear=0,n=0,l=0;for(let i=0;i<d.length;i+=4)if(d[i+3]<128)clear++;else{n++;l+=d[i]*.3+d[i+1]*.59+d[i+2]*.11}
+  g.globalCompositeOperation='destination-over';g.fillStyle=clear&&l/Math.max(1,n)<110?'#fff':'#000';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';got.push(c)};
+ if(window.ImageDecoder&&await ImageDecoder.isTypeSupported(f.type)){const d=new ImageDecoder({data:await f.arrayBuffer(),type:f.type});await d.tracks.ready;await d.completed;const n=d.tracks.selectedTrack.frameCount,step=Math.max(1,Math.ceil(n/60));for(let i=0;i<n;i+=step){const{image:v}=await d.decode({frameIndex:i});if(!i&&v.duration)fps=Math.min(12,Math.max(1,rd(1e6/v.duration/step)));add(v,v.displayWidth,v.displayHeight);v.close()}d.close()}
+ else{const b=await createImageBitmap(f);add(b,b.width,b.height);if(f.type==='image/gif')toast('This browser only gave me the first frame of the GIF')}
+ pics=got;const c=got[0],d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,lum=(x,y)=>{const i=(y*c.width+x)*4;return d[i]*.3+d[i+1]*.59+d[i+2]*.11};
+ let e=0,n=0;for(let x=0;x<c.width;x++){e+=lum(x,0)+lum(x,c.height-1);n+=2}for(let y=0;y<c.height;y++){e+=lum(0,y)+lum(c.width-1,y);n+=2}
+ pic={...pic,inv:e/n>150,cx:.5,cy:.5};$('zoom').value=1;$('fps').value=fps;{const inv=pic.inv,v=[];for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;v.push(inv?255-l:l)}v.sort((a,b)=>a-b);const q=p=>v[fl((v.length-1)*p)];$('th').value=255-Math.max(5,(q(.03)+q(.97))/2-2)}keep();playing=got.length>1;applyPic();persist();go('picture');toast('Picture added')}
+ catch(x){log('Picture error:',x.message);toast('I could not read that picture. Try a PNG, JPG, GIF or WebP.')}}
+function area(c){const a=W/H,z=+$('zoom').value;let w=Math.min(c.width,c.height*a),h=w/a;if(pic.fit==='fit'){w=Math.max(c.width,c.height*a);h=w/a}w/=z;h/=z;
+ const half=(v,s,full)=>s>=full?full/2:Math.max(s/2,Math.min(full-s/2,v*full)),x=half(pic.cx,w,c.width),y=half(pic.cy,h,c.height);return{x:x-w/2,y:y-h/2,w,h}}
+function pixels(c,part){const long=pic.fit==='long',w=long?Math.max(W,Math.min(400,2*rd(c.width*H/c.height/2))):W,q=document.createElement('canvas');q.width=w;q.height=H;const g=q.getContext('2d',{willReadFrequently:true});
+ // Average whole blocks of the picture, so thin lines don't vanish.
+ const S=8,b=document.createElement('canvas');b.width=w*S;b.height=H*S;const bg=b.getContext('2d',{willReadFrequently:true});bg.fillStyle=pic.inv?'#fff':'#000';bg.fillRect(0,0,w*S,H*S);bg.imageSmoothingQuality='high';
+ if(long){const dw=c.width*H/c.height;if(dw<=w)bg.drawImage(c,(w-dw)/2*S,0,dw*S,H*S);else bg.drawImage(c,0,0,w*S,H*S)}else{const a=part||area(c);bg.drawImage(c,-a.x*b.width/a.w,-a.y*b.height/a.h,c.width*b.width/a.w,c.height*b.height/a.h)}
+ const d=bg.getImageData(0,0,w*S,H*S).data,L=new Float32Array(w*H);for(let y=0;y<H*S;y++)for(let x=0;x<w*S;x++){const i=(y*w*S+x)*4;L[fl(y/S)*w+fl(x/S)]+=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/(S*S)}
+ if(pic.inv)for(let i=0;i<L.length;i++)L[i]=255-L[i];
+ const t=255-$('th').value,f=mk(w),l=(x,y)=>L[Math.max(0,Math.min(H-1,y))*w+Math.max(0,Math.min(w-1,x))];
+ for(let y=0;y<H;y++)for(let x=0;x<w;x++)f.d[y*w+x]=(pic.look==='shade'?l(x,y)+(bay(x,y)-.5)*200>t:pic.look==='edge'?Math.hypot(l(x+1,y)-l(x-1,y),l(x,y+1)-l(x,y-1))>t*.9:l(x,y)>t)?1:0;return f}
+function applyPic(){if(!pics)return;$('picBox').hidden=false;const long=pic.fit==='long';
+ if(long){const f=pixels(pics[0]);if(f.w>W){strip=f;playing=false;$('mode').value='3'}else{strip=null;frames=[f];cur=0}}
+ else if(pic.fit==='tour'){ // The screen is a window that slides down the picture and back up.
+  const c=pics[0],h=c.width*H/W,rows=Math.max(1,Math.min(31,rd((c.height-h)/(c.width/W))+1)),down=Array.from({length:rows},(_,i)=>pixels(c,{x:0,y:rows>1?(c.height-h)*i/(rows-1):(c.height-h)/2,w:c.width,h}));
+  strip=null;frames=[...down,...down.slice(1,-1).reverse().map(dup)];cur=Math.min(cur,frames.length-1);playing=frames.length>1;$('mode').value='1'}
+ else{strip=null;frames=pics.map(c=>pixels(c));cur=Math.min(cur,frames.length-1);playing=frames.length>1;$('mode').value='1'}
+ const whole=long||pic.fit==='tour';$('zoomL').hidden=whole;$('cropNote').textContent=pic.fit==='tour'?'Your screen travels down the picture and back up, so you see all of it in pieces.':long?'The whole picture slides past, end to end.':'Drag to choose the part you want.';
+ document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pic.fit));document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===pic.look));$('pInv').setAttribute('aria-pressed',pic.inv);
+ const c=$('crop'),s=pics[0],g=(c.width=800,c.height=whole?Math.min(400,rd(800*s.height/s.width)):rd(800*H/W),c.getContext('2d'));
+ if(whole){const k=Math.min(800/s.width,c.height/s.height);g.drawImage(s,(800-s.width*k)/2,0,s.width*k,s.height*k)}else{const a=area(s),k=800/a.w;g.drawImage(s,-a.x*k,-a.y*k,s.width*k,s.height*k)}refresh()}
+let grab=null;
+$('crop').onpointerdown=e=>{if(pic.fit==='long'||pic.fit==='tour')return;grab={x:e.clientX,y:e.clientY};try{$('crop').setPointerCapture(e.pointerId)}catch{}};
+$('crop').onpointermove=e=>{if(!grab)return;const s=pics[0],a=area(s),k=a.w/$('crop').clientWidth;pic.cx=(a.x+a.w/2-(e.clientX-grab.x)*k)/s.width;pic.cy=(a.y+a.h/2-(e.clientY-grab.y)*k)/s.height;grab={x:e.clientX,y:e.clientY};applyPic()};
+$('crop').onpointerup=$('crop').onpointercancel=()=>{if(grab){grab=null;persist()}};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pic.fit=b.dataset.p;applyPic();persist()});document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{pic.look=b.dataset.l;applyPic();persist()});
+$('zoom').oninput=$('th').oninput=applyPic;$('zoom').onchange=$('th').onchange=persist;$('pInv').onclick=()=>{pic.inv=!pic.inv;applyPic();persist()};
+$('pEdit').onclick=()=>{if(strip)return toast('Long scrolling pictures can\'t be touched up. Pick Fill screen or Show it all first.');playing=false;go('draw')};
+$('file').onchange=e=>{const f=e.target.files[0];loadPic(f).then(()=>e.target.value='')};
+for(const n of['dragover','dragleave','drop'])addEventListener(n,e=>{e.preventDefault();$('drop').classList.toggle('over',n==='dragover');if(n==='drop')loadPic([...e.dataTransfer.files].find(f=>f.type.startsWith('image/')))});
+addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();loadPic(f)}});
+
+// ---------- Play tab: a feed replaces the picture source while it runs ----------
+let feed=null,stopFeed=()=>{};
+function setFeed(fn,stop){stopFeed();strip=null;playing=false;feed=fn;stopFeed=()=>{feed=null;stopFeed=()=>{};stop();buttons()};clk=0;buttons()}
+
+// Slime Dungeon: a small original first-person game. The page shows the big view, the hat shows the same scene in its own pixels.
+const MAP=['################','#......#.......#','#.####.#.#####.#','#.#..........#.#','#.#.##.##.##.#.#','#...#......#...#','###.#.#..#.#.###','#.....#..#.....#','#.###......###.#','#.#...#..#...#.#','#.#.#.####.#.#.#','#...#......#...#','#.#####..#####.#','#.......#......#','#.####.....###.#','################'];
+const SLIME=['........','........','...###..','..#####.','.#.##.##','.#.##.##','########','########'];
+const solid=(x,y)=>MAP[fl(y)]?.[fl(x)]!=='.';
+let G=null;const held={};
+function ray(px,py,a){const dx=Math.cos(a),dy=sin(a);let mx=fl(px),my=fl(py);const ex=Math.abs(1/(dx||1e-9)),ey=Math.abs(1/(dy||1e-9)),sx=dx<0?-1:1,sy=dy<0?-1:1;let tx=(dx<0?px-mx:mx+1-px)*ex,ty=(dy<0?py-my:my+1-py)*ey,side=0;
+ for(let i=0;i<40;i++){if(tx<ty){tx+=ex;mx+=sx;side=0}else{ty+=ey;my+=sy;side=1}if(solid(mx+.5,my+.5))break}
+ const d=side?ty-ey:tx-ex,u=side?px+d*dx:py+d*dy;return{d:Math.max(.05,d),side,u:u-fl(u)}}
+function wave(){for(let i=0,k=0;i<2+G.wave*2&&k<900;k++){const x=1.5+fl(Math.random()*14),y=1.5+fl(Math.random()*14);if(!solid(x,y)&&Math.hypot(x-G.x,y-G.y)>4){G.foes.push({x,y,hp:2,hit:0});i++}}}
+function newGame(){G={x:7.5,y:7.5,a:-Math.PI/2,hp:100,score:0,wave:1,foes:[],shot:-9,hurt:-9,t:0,dead:false};wave()}
+function see(x,y,tx,ty){const d=Math.hypot(tx-x,ty-y);return ray(x,y,Math.atan2(ty-y,tx-x)).d>d-.2}
+function shoot(){if(!G||G.dead||G.t-G.shot<.35)return;G.shot=G.t;let best=null,bd=99;for(const f of G.foes){const d=Math.hypot(f.x-G.x,f.y-G.y),a=M(Math.atan2(f.y-G.y,f.x-G.x)-G.a+Math.PI,2*Math.PI)-Math.PI;if(Math.abs(a)<Math.max(.12,.5/d)&&d<bd&&see(G.x,G.y,f.x,f.y)){best=f;bd=d}}
+ if(best){best.hit=G.t;if(--best.hp<1){G.foes.splice(G.foes.indexOf(best),1);G.score+=10;if(!G.foes.length){G.wave++;G.hp=Math.min(100,G.hp+30);wave();toast('Wave '+G.wave)}}}}
+function walk(o,dx,dy,r=.22){if(!solid(o.x+dx+Math.sign(dx)*r,o.y))o.x+=dx;if(!solid(o.x,o.y+dy+Math.sign(dy)*r))o.y+=dy}
+function step(dt){if(G.dead)return;G.t+=dt;const k=n=>held[n]?1:0;G.a+=(k('right')-k('left'))*dt*2.4;const f=(k('up')-k('down'))*dt*2.6;walk(G,Math.cos(G.a)*f,sin(G.a)*f);if(k('fire'))shoot();
+ for(const s of G.foes){const dx=G.x-s.x,dy=G.y-s.y,d=Math.hypot(dx,dy);if(d>.75){if(d<8&&see(s.x,s.y,G.x,G.y)){const v=dt*(.65+G.wave*.07)/d;walk(s,dx*v,dy*v)}}else if(G.t-G.hurt>.8){G.hurt=G.t;G.hp-=10}}
+ if(G.hp<=0){G.hp=0;G.dead=true;const b=Math.max(store.get('best',0),G.score);store.set('best',b)}}
+// Slimes in front of the camera, far ones first: {x: -1..1 across the view, d}
+const FOV=.62,inView=()=>G.foes.map(f=>{const a=Math.atan2(f.y-G.y,f.x-G.x)-G.a,r=Math.hypot(f.x-G.x,f.y-G.y);return{f,d:r*Math.cos(a),x:Math.tan(a)/FOV}}).filter(o=>o.d>.2&&Math.abs(o.x)<1.6).sort((a,b)=>b.d-a.d);
+const cast=(x,w)=>{const s=(2*(x+.5)/w-1)*FOV,q=Math.atan(s),r=ray(G.x,G.y,G.a+q);r.d*=Math.cos(q);return r};
+function hatView(){if(G.dead)return textFrame('GAME OVER '+G.score,'pixel').f;
+ const f=mk(),z=[],mid=(H-1)/2;for(let x=0;x<W;x++){const r=cast(x,W),h=H*.62/r.d;z.push(r.d);for(let y=0;y<H;y++)if(Math.abs(y-mid)<=h&&(!r.side||(x+y)%2))put(f,x,y)}
+ for(const o of inView()){const h=Math.max(2,Math.min(H,rd(H*.9/o.d))),w=Math.max(3,rd(h*1.5)),x0=rd((o.x+1)/2*W-w/2),y0=Math.min(H-h,rd(mid+H*.5/o.d-h+1));
+  for(let x=-1;x<=w;x++){const X=x0+x;if(X<0||X>=W||z[X]<o.d)continue;for(let y=0;y<H;y++)put(f,X,y,0);if(x>=0&&x<w)for(let y=0;y<h;y++)if(SLIME[fl((y+.5)/h*8)][fl((x+.5)/w*8)]==='#')put(f,X,y0+y)}}
+ if(G.t-G.shot<.3)for(let y=0;y<H;y++)put(f,W/2,y,1-at(f,fl(W/2),y));
+ if(G.t-G.hurt<.4)for(let y=0;y<H;y++){put(f,0,y);put(f,W-1,y)}
+ return f}
+function bigView(){const c=$('game'),w=240,h=135,g=c.getContext('2d');c.width=w;c.height=h;g.fillStyle='#2a1735';g.fillRect(0,0,w,h/2);g.fillStyle='#4b3340';g.fillRect(0,h/2,w,h/2);const z=[];
+ for(let x=0;x<w;x++){const r=cast(x,w),t=h*.8/r.d,y0=h/2-t/2,L=Math.max(12,(r.side?46:60)-r.d*4.5);z.push(r.d);g.fillStyle=`hsl(18 45% ${L}%)`;g.fillRect(x,y0,1,t);g.fillStyle=`hsl(18 40% ${L*.55}%)`;
+  for(let b=0;b<6;b++){g.fillRect(x,y0+b*t/6,1,Math.max(.6,t/70));if(M(r.u*3+(b%2)*.5,1)<.07)g.fillRect(x,y0+b*t/6,1,t/6)}}
+ for(const o of inView()){const s=h*.62/o.d,x0=(o.x+1)/2*w-s/2,y0=h/2+h*.4/o.d-s,L=Math.max(25,60-o.d*4);for(let x=Math.max(0,fl(x0));x<Math.min(w,x0+s);x++){if(z[x]<o.d)continue;const u=fl((x-x0)/s*8);if(u<0||u>7)continue;for(let v=0;v<8;v++){const p=SLIME[v][u]==='#';if(!p&&(v<4||v>5||u<1))continue;g.fillStyle=G.t-o.f.hit<.15&&o.f.hit?'#fff':p?`hsl(95 65% ${L}%)`:'#1d1420';g.fillRect(x,y0+v*s/8,1,s/8+.6)}}}
+ const kick=G.t-G.shot<.12?5:0;if(kick){g.fillStyle='#ffe98a';g.beginPath();g.arc(w/2,h-34,9,0,7);g.fill()}
+ g.fillStyle='#8f86a3';g.fillRect(w/2-5,h-32+kick,10,34);g.fillStyle='#d4213d';g.fillRect(w/2-9,h-14+kick,18,16);g.fillStyle='#ffcf24';g.fillRect(w/2-1,h/2-1,2,2);
+ if(G.t-G.hurt<.25){g.fillStyle='#d4213d88';g.fillRect(0,0,w,h)}
+ $('hud').textContent=G.dead?`Game over. Score ${G.score}, best ${store.get('best',0)}.`:`Health ${G.hp}   Score ${G.score}   Wave ${G.wave}   Slimes left ${G.foes.length}`;$('gStart').textContent=G.dead?'Play again':'Restart'}
+let gLast=0;function gameLoop(t){if(!G)return;const dt=Math.min(.05,(t-gLast)/1000);gLast=t;if(tab==='play'){step(dt);bigView()}requestAnimationFrame(gameLoop)}
+$('gStart').onclick=()=>{const on=!!G;if(!on)setFeed(()=>hatView(),()=>{G=null;$('gameBox').hidden=true;$('gStart').textContent='Start game'});newGame();$('gameBox').hidden=false;if(!on){gLast=performance.now();requestAnimationFrame(gameLoop)}buttons();$('gStart').blur()};
+const KEYS={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',l:'right',' ':'fire'};
+for(const n of['keydown','keyup'])addEventListener(n,e=>{const k=KEYS[e.key.length===1?e.key.toLowerCase():e.key];if(!k)return;if(n==='keyup'){held[k]=false;return}if(!(G||A)||tab!=='play'||e.ctrlKey||e.metaKey||/INPUT|SELECT/.test(e.target.tagName))return;e.preventDefault();if(!e.repeat)press[k]=true;held[k]=true});
+addEventListener('blur',()=>{for(const k in held)held[k]=false});
+function hold(b,k){b.onpointerdown=e=>{e.preventDefault();held[k]=press[k]=true};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>held[k]=false;b.oncontextmenu=e=>e.preventDefault()}
+document.querySelectorAll('[data-k]').forEach(b=>hold(b,b.dataset.k));
+
+// ---------- Hat arcade: every game is drawn on a 36 x 5 grid ----------
+// A game has start(a), step(a,dt,k,p) and draw(a,px). k = keys held, p = keys just pressed.
+// px(x,y,c): 1 you, 2 friendly, 3 danger, 4 pickup (blinks on the hat), 5 scenery.
+const GW=36,GH=5,INK=['','#ffffff','#5fe07a','#ff5a5a','#ffd23f','#7d8cff'];
+const lose=(a,m='Game over')=>{a.over=true;a.msg=m},clampY=(v,h)=>Math.max(0,Math.min(GH-h,v)),R=n=>fl(Math.random()*n);
+// Hat Hopper is built from pieces. Each starts and ends on solid ground, so any order can be finished.
+const PIECES=[
+['......','......','..oo..','......','######'],
+['......','..oo..','......','......','##..##'],
+['........','........','........','....e...','########'],
+['.....','..o..','.....','..^..','#####'],
+['........','...oo...','........','...##...','########'],
+['.......','..ooo..','.......','.......','##...##'],
+['..........','....oo....','....##....','..######..','##########'],
+['......','..oo..','......','..^^..','######'],
+['..........','...oo.....','..........','...##.....','##....####'],
+['...........','...........','...o..o....','...........','##.##.##.##'],
+['............','............','............','...##..e....','############'],
+['..........','....oo....','....##....','..........','##......##'],
+['............','.....oo.....','.....##.....','..##.^^.##..','############'],
+['...........','...o...o...','...........','..^..#..^..','###########']];
+function buildLevel(n){const pick=[0];for(let i=0;i<5+n*2;i++)pick.push(fl(rnd(n,i,3)*Math.min(PIECES.length,4+n*2)));const rows=['','','','',''],foes=[],starts=[];
+ for(const i of pick){const p=PIECES[i],x0=rows[0].length;starts.push(x0);p.forEach((r,y)=>{rows[y]+=r.replace('e','.');const e=r.indexOf('e');if(e>=0)foes.push({x:x0+e,y,v:-2.5,a:x0+2,b:x0+r.length-1})})}
+ const x0=rows[0].length;starts.push(x0);['......','...F..','...F..','...F..','######'].forEach((r,y)=>rows[y]+=r);return{rows:rows.map(r=>[...r]),foes,starts,w:rows[0].length}}
+const hop={
+ load(a,n){a.lv=n;a.L=buildLevel(n);Object.assign(a,{x:.5,y:2,vx:0,vy:0,ground:true,air:0,want:9,safe:.5})},
+ start(a){a.lives=3;hop.load(a,1)},
+ wall:(a,x,y)=>x<0||x>=a.L.w||a.L.rows[y]?.[x]==='#',
+ hits(a,x,y){for(let i=fl(x+.1);i<=fl(x+.9);i++)for(let j=fl(y+.01);j<=fl(y+1.99);j++)if(hop.wall(a,i,j))return true;return false},
+ step(a,dt,k,p){a.want=p.up||p.fire?0:a.want+dt;a.air=a.ground?0:a.air+dt;
+  const s=(k.right?7:0)-(k.left?7:0);a.vx+=(s-a.vx)*Math.min(1,dt*18);const nx=a.x+a.vx*dt;if(hop.hits(a,nx,a.y))a.vx=0;else a.x=nx;
+  if(a.want<.13&&a.air<.09){a.vy=-14.6;a.want=9;a.air=9;a.ground=false}
+  a.vy=Math.min(18,a.vy+41*dt);const ny=a.y+a.vy*dt;if(hop.hits(a,a.x,ny)){if(a.vy>0){a.y=fl(ny+2)-2;a.ground=true}a.vy=0}else{a.y=ny;a.ground=false}
+  if(a.ground)for(const q of a.L.starts)if(q<=a.x)a.safe=q+.5;
+  for(let j=fl(a.y+.2);j<=fl(a.y+1.8);j++){const i=rd(a.x),r=a.L.rows[j];if(!r)continue;if(r[i]==='o'){r[i]='.';a.score+=1}if(r[i]==='F'){a.score+=10;a.note='Level '+(a.lv+1);return hop.load(a,a.lv+1)}if(r[i]==='^'&&Math.abs(i-a.x)<.7)return hop.hurt(a)}
+  for(const f of a.L.foes){f.x+=f.v*dt;if(f.x<f.a||f.x>f.b||hop.wall(a,fl(f.x+(f.v>0?1:0)),f.y)){f.v=-f.v;f.x+=f.v*dt*2}
+   if(!f.dead&&Math.abs(f.x-a.x)<.8&&a.y+2>f.y+.1&&a.y<f.y+.8){if(a.vy>2&&a.y+2<f.y+.85){f.dead=true;a.vy=-9;a.ground=false;a.score+=3}else return hop.hurt(a)}}
+  if(a.y>6)hop.hurt(a)},
+ hurt(a){if(--a.lives<1)return lose(a);a.note='Ouch!';Object.assign(a,{x:a.safe,y:2,vx:0,vy:0,ground:true})},
+ draw(a,px){const cam=Math.max(0,Math.min(a.L.w-GW,fl(a.x)-11));for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const c=a.L.rows[y][x+cam];if(c==='#')px(x,y,5);else if(c==='o')px(x,y,4);else if(c==='^')px(x,y,3);else if(c==='F')px(x,y,2)}
+  for(const f of a.L.foes)if(!f.dead)px(rd(f.x)-cam,f.y,3);const y=rd(a.y);px(rd(a.x)-cam,y,1);px(rd(a.x)-cam,y+1,1)},
+ hud:a=>`Level ${a.lv}   Lives ${a.lives}`};
+const noodle={
+ start(a){a.b=[[8,2],[7,2],[6,2]];a.d=[1,0];a.q=[];a.c=0;noodle.food(a)},
+ food(a){do a.f=[R(GW),R(GH)];while(a.b.some(b=>b[0]===a.f[0]&&b[1]===a.f[1]))},
+ step(a,dt,k,p){for(const[n,x,y]of[['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]])if(p[n]&&a.q.length<3){const l=a.q.at(-1)||a.d;if(l[0]!==-x||l[1]!==-y)a.q.push([x,y])}
+  a.c+=dt;const every=Math.max(.09,.2-a.score*.004);if(a.c<every)return;a.c-=every;if(a.q.length)a.d=a.q.shift();const h=[M(a.b[0][0]+a.d[0],GW),M(a.b[0][1]+a.d[1],GH)],eat=h[0]===a.f[0]&&h[1]===a.f[1];if(!eat)a.b.pop();
+  if(a.b.some(b=>b[0]===h[0]&&b[1]===h[1]))return lose(a,'You bit yourself');a.b.unshift(h);if(eat){a.score++;if(a.b.length>=GW*GH-1)return lose(a,'You filled the whole hat!');noodle.food(a)}},
+ draw(a,px){a.b.forEach((b,i)=>px(b[0],b[1],i?2:1));px(a.f[0],a.f[1],4)},hud:a=>`Length ${a.b.length}`};
+const cave={
+ start(a){a.y=2;a.v=0;a.off=0;a.m=[];a.top=1;while(a.m.length<GW+2)cave.grow(a,true)},
+ grow(a,easy){const n=a.n=(a.n||0)+1,gap=n<120?3:n%40<24?3:2;if(!easy&&n%4===0)a.top=Math.max(0,Math.min(GH-gap,a.top+R(3)-1));a.top=Math.min(a.top,GH-gap);a.m.push({t:a.top,b:a.top+gap,o:!easy&&n%9===0?a.top+R(gap):-1})},
+ step(a,dt,k){if(!a.go){a.go=k.up||k.fire||a.t>3;if(!a.go)return}a.v+=((k.up||k.fire)?-26:20)*dt;a.v=Math.max(-7,Math.min(7,a.v));a.y+=a.v*dt;a.off+=dt*Math.min(13,6+a.t*.09);while(a.off>=1){a.off--;a.m.shift();cave.grow(a);a.far=(a.far||0)+1;if(a.far%5===0)a.score++}
+  if(a.y<-.4){a.y=-.4;a.v=0}for(const x of[6,7]){const c=a.m[x],y=rd(a.y);if(y<c.t||y>=c.b)return lose(a,'Crunch!');if(c.o===y){c.o=-1;a.score+=5}}},
+ draw(a,px){for(let x=0;x<GW;x++){const c=a.m[x];for(let y=0;y<GH;y++)if(y<c.t||y>=c.b)px(x,y,5);if(c.o>=0)px(x,c.o,4)}px(6,rd(a.y),1);px(7,rd(a.y),1)},hud:a=>`Distance ${a.far||0}`};
+const duel={
+ start(a){a.me=a.cpu=1.5;a.p=[0,0];duel.serve(a,1)},
+ serve(a,s){a.b={x:GW/2,y:2,vx:s*13,vy:(Math.random()<.5?-1:1)*(2+Math.random()*3)};a.wait=.8},
+ step(a,dt,k){a.me=clampY(a.me+((k.down?1:0)-(k.up?1:0))*9*dt,2);const b=a.b,aim=b.vx>0&&b.x>12?b.y-.5+(a.err||0):1.5;a.cpu=clampY(a.cpu+Math.max(-1,Math.min(1,(aim-a.cpu)*3))*(3+a.p[0]*.45)*dt,2);if((a.wait-=dt)>0)return;
+  b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y<0){b.y=-b.y;b.vy=-b.vy}if(b.y>4){b.y=8-b.y;b.vy=-b.vy}
+  const hit=(p,s)=>{if(b.y>p-.7&&b.y<p+1.7){b.vx=s*Math.min(38,Math.abs(b.vx)*1.09);b.vy=(b.y-p-.5)*6+(Math.random()-.5)*4;a.err=(Math.random()-.5)*Math.max(1.4,3.4-a.p[0]*.25);return true}};
+  if(b.x<=1&&b.vx<0&&b.x>-.5&&hit(a.me,1))b.x=1;if(b.x>=34&&b.vx>0&&b.x<35.5&&hit(a.cpu,-1))b.x=34;
+  if(b.x<-1||b.x>36){const me=b.x>36;a.p[me?0:1]++;a.score=a.p[0];a.note=a.p.join(' to ');if(a.p[0]>6)return lose(a,'You win!');if(a.p[1]>6)return lose(a,'The hat wins');duel.serve(a,me?1:-1)}},
+ draw(a,px){for(let i=0;i<2;i++){px(0,rd(a.me)+i,1);px(35,rd(a.cpu)+i,3)}px(rd(a.b.x),rd(a.b.y),2)},hud:a=>`You ${a.p[0]}   Hat ${a.p[1]}   First to 7`};
+const blast={
+ start(a){a.y=2;a.lives=3;a.s=[];a.e=[];a.next=1;a.cool=0;a.safe=0},
+ step(a,dt,k,p){a.y=clampY(a.y+((k.down?1:0)-(k.up?1:0))*9*dt,1);a.cool-=dt;a.safe-=dt;if((k.fire||p.fire)&&a.cool<=0){a.s.push({x:3,y:rd(a.y)});a.cool=.28}
+  if((a.next-=dt)<=0){const big=a.t>25&&Math.random()<.25;a.e.push({x:GW,y:R(big?4:5),hp:big?3:1,big,w:!big&&a.t>12&&Math.random()<.4});a.next=Math.max(.38,1.2-a.t*.012)}
+  for(const s of a.s){const x0=s.x;s.x+=26*dt;for(const e of a.e)if(e.hp>0&&!s.done&&e.x<=s.x+.6&&e.x+1.4>=x0&&(rd(e.y)===s.y||(e.big&&rd(e.y)+1===s.y))){s.done=true;if(--e.hp<1)a.score+=e.big?5:1}}
+  for(const e of a.e){e.x-=dt*Math.min(12,5+a.t*.07)*(e.big?.6:1);if(e.w)e.y=clampY(e.y+sin(a.t*4+e.x)*3*dt,1);const Y=rd(e.y),me=rd(a.y);if(e.hp>0&&(e.x<-1||(e.x<2.4&&e.x>-.5&&(Y===me||(e.big&&Y+1===me))))){e.hp=0;if(a.safe<=0){a.safe=1;a.note='Hit!';if(--a.lives<1)return lose(a)}}}
+  a.s=a.s.filter(s=>!s.done&&s.x<GW);a.e=a.e.filter(e=>e.hp>0)},
+ draw(a,px){if(a.safe<=0||a.t%.3<.2){px(0,rd(a.y),1);px(1,rd(a.y),1);px(2,rd(a.y),1)}for(const s of a.s)px(rd(s.x),s.y,4);for(const e of a.e){const y=rd(e.y),x=rd(e.x);px(x,y,3);px(x+1,y,3);if(e.big){px(x,y+1,3);px(x+1,y+1,3)}}},hud:a=>`Lives ${a.lives}   Don't let any past`};
+const brick={
+ fill(a){a.w=[];for(let x=0;x<Math.min(5,2+a.lv);x++)for(let y=0;y<5;y++)a.w.push({x:34-x*2,y})},
+ start(a){a.lv=1;a.lives=3;a.me=1.5;brick.fill(a);brick.serve(a)},serve(a){a.b={x:3,y:a.me+.5,vx:19+a.lv*1.5,vy:3+Math.random()*2};a.wait=.7},
+ step(a,dt,k){a.me=clampY(a.me+((k.down?1:0)-(k.up?1:0))*10*dt,2);const b=a.b;if((a.wait-=dt)>0){b.y=a.me+.5;return}b.y+=b.vy*dt;if(b.y<0){b.y=-b.y;b.vy=-b.vy}if(b.y>4){b.y=8-b.y;b.vy=-b.vy}b.x+=b.vx*dt;
+  const h=a.w.find(w=>w.y===rd(b.y)&&b.x>w.x-.6&&b.x<w.x+1.6);if(h){a.w.splice(a.w.indexOf(h),1);b.vx=-b.vx;b.x+=b.vx*dt*2;b.vy+=(Math.random()-.5)*4;a.score++}if(b.x>35.4){b.x=35.4;b.vx=-Math.abs(b.vx);b.vy+=(Math.random()-.5)*5}
+  if(b.vx<0&&b.x<1&&b.x>-.5&&b.y>a.me-.7&&b.y<a.me+1.7){b.x=1;b.vx=Math.abs(b.vx);b.vy=(b.y-a.me-.5)*6+(Math.random()-.5)*2}
+  if(b.x<-1){if(--a.lives<1)return lose(a);brick.serve(a)}if(!a.w.length){a.lv++;a.note='Wall '+a.lv;brick.fill(a);brick.serve(a)}},
+ draw(a,px){for(const w of a.w){px(w.x,w.y,5);if((w.y+w.x/2)%2)px(w.x+1,w.y,5)}px(0,rd(a.me),1);px(0,rd(a.me)+1,1);px(rd(a.b.x),rd(a.b.y),4)},hud:a=>`Wall ${a.lv}   Lives ${a.lives}   Bricks ${a.w.length}`};
+const road={
+ start(a){a.l=2;a.c=[];a.next=.5},
+ step(a,dt,k,p){if(p.up)a.l=Math.max(0,a.l-1);if(p.down)a.l=Math.min(4,a.l+1);const v=Math.min(26,9+a.t*.28);
+  if((a.next-=dt)<=0){const n=1+R(Math.min(4,2+fl(a.t/15))),ls=[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,Math.min(3,n));for(const l of ls)a.c.push({x:GW,l});if(Math.random()<.4)a.c.push({x:GW+4,l:R(5),coin:true});a.next=Math.max(.5,14/v)}
+  for(const c of a.c){c.x-=v*dt;if(c.l===a.l&&c.x<4&&c.x+(c.coin?1:3)>1.2){if(c.coin){c.x=-9;a.score+=5}else return lose(a,'Beep! Crash!')}else if(!c.coin&&!c.p&&c.x<-2){c.p=true;a.score++}}a.c=a.c.filter(c=>c.x>-4)},
+ draw(a,px){for(const c of a.c)for(let i=0;i<(c.coin?1:3);i++)px(rd(c.x)+i,c.l,c.coin?4:3);for(let i=1;i<4;i++)px(i,a.l,1)},hud:a=>`Speed ${rd(Math.min(26,9+a.t*.28)*4)}`};
+const stack={
+ start(a){a.c=[{y:1,h:3}];a.h=3;a.o=0},
+ step(a,dt,k,p){a.o+=dt*(3+a.score*.13);const span=GH-a.h,q=M(a.o,2*Math.max(1,span));a.y=Math.min(span,rd(q>span?2*Math.max(1,span)-q:q));if(!(p.fire||p.up))return;
+  const l=a.c.at(-1),y0=Math.max(a.y,l.y),y1=Math.min(a.y+a.h,l.y+l.h);if(y1<=y0)return lose(a,'Missed!');if(y1-y0===a.h&&++a.good%6===0&&a.h<3)a.h++;else if(y1-y0<a.h){a.h=y1-y0;a.good=0}a.c.push({y:Math.min(y0,GH-a.h),h:a.h});a.score++;a.o=R(8)},
+ draw(a,px){const s=Math.max(0,a.c.length-26);a.c.slice(s).forEach((c,x)=>{for(let i=0;i<c.h;i++)px(x,c.y+i,(x+s)%2?2:5)});for(let i=0;i<a.h;i++)px(a.c.length-s+1,(a.y||0)+i,1)},hud:a=>`Block size ${a.h}`};
+const tug={
+ start(a){a.x=0;a.wait=1.5},
+ step(a,dt,k,p){if((a.wait-=dt)>0)return;a.x+=(p.right?1:0)-(p.left?1:0);if(Math.abs(a.x)>=15){a.score=1;lose(a,a.x<0?'Left team wins!':'Right team wins!')}},
+ draw(a,px){const c=18+a.x;for(let x=0;x<GW;x++)px(x,2,5);for(let y=0;y<5;y++){px(c-1,y,1);px(c,y,1);px(2,y,y%2?0:2);px(33,y,y%2?0:3)}},hud:a=>a.wait>0?'Get ready…':'Pull!',plain:true};
+// name, game, what to do, buttons shown (key: label)
+const ARCADE=[
+['Hat Hopper',hop,'A platformer. Jump the gaps and spikes, bop the critters and reach the flag. Levels keep getting longer.',{left:'Left',right:'Right',fire:'Jump'}],
+['Noodle',noodle,'Eat the blinking snacks and don\'t bite yourself. You can go off one side and come back on the other.',{left:'Left',up:'Up',down:'Down',right:'Right'}],
+['Cave Flyer',cave,'Hold to fly up, let go to sink. It starts when you do. Grab blinking gems for 5 points.',{fire:'Hold to fly'}],
+['Star Blaster',blast,'Shoot the invaders before they get past you.',{up:'Up',down:'Down',fire:'Fire'}],
+['Traffic Dodge',road,'Switch lanes to miss the cars. Blinking coins are worth 5.',{up:'Lane up',down:'Lane down'}],
+['Brick Buster',brick,'Keep the ball going and clear the wall.',{up:'Up',down:'Down'}],
+['Paddle Duel',duel,'You against the hat. First to 7 wins.',{up:'Up',down:'Down'}],
+['Stack Up',stack,'Stop each block in line with the last one. Anything sticking out gets cut off.',{fire:'Stop'}],
+['Tug Hat',tug,'Two players! Mash your button faster than your friend. On a keyboard, left is A and right is L.',{left:'Left team',right:'Right team'}]];
+let A=null,aId=0;const press={};
+const newArcade=i=>{const a={i,t:0,score:0,over:false,good:0};ARCADE[i][1].start(a);return a};
+function stepArcade(a,dt,k,p){if(a.over)return;a.t+=dt;ARCADE[a.i][1].step(a,dt,k,p)}
+const plot=(a,px)=>ARCADE[a.i][1].draw(a,(x,y,c)=>{if(c&&x>=0&&y>=0&&x<GW&&y<GH)px(x,y,c)});
+function arcadeFrame(a){if(a.over&&M(a.t2,4)>1.2)return textFrame(a.msg.replace(/[^\w ]/g,'')+(ARCADE[a.i][1].plain?'':' '+a.score),'pixel').f;
+ const k=Math.max(1,Math.min(fl(W/GW),fl(H/GH))),ox=fl((W-GW*k)/2),oy=fl((H-GH*k)/2),f=mk(),hide=M(performance.now()/1000,1)>.7;plot(a,(x,y,c)=>{if(c===4&&hide)return;for(let i=0;i<k;i++)for(let j=0;j<k;j++)put(f,ox+x*k+i,oy+y*k+j)});return f}
+function arcadeView(a){const c=$('arc'),s=22,g=c.getContext('2d');c.width=GW*s;c.height=GH*s;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){g.fillStyle='#261b2b';g.fillRect(x*s+1,y*s+1,s-2,s-2)}plot(a,(x,y,v)=>{g.fillStyle=INK[v];g.fillRect(x*s+1,y*s+1,s-2,s-2)});if(a.over){g.fillStyle='#120c14aa';g.fillRect(0,0,c.width,c.height)}
+ const d=ARCADE[a.i],b='best.'+d[0];if(a.over&&!a.saved){a.saved=true;store.set(b,Math.max(store.get(b,0),a.score));for(const n in held)held[n]=false}
+ $('aHud').textContent=d[1].plain?(a.over?a.msg:d[1].hud(a)):a.over?`${a.msg}   Score ${a.score}   Best ${store.get(b,0)}`:`Score ${a.score}   ${d[1].hud(a)}`;$('aAgain').textContent=a.over?'Play again':'Restart'}
+let aRun=0;
+function openArcade(i){const id=++aRun;let last=performance.now(),left=0;if(!A)setFeed(()=>arcadeFrame(A),()=>{A=null;aRun++;$('arcBox').hidden=true;$('arcList').hidden=false});
+ A=newArcade(i);const d=ARCADE[i];$('arcBox').hidden=false;$('arcList').hidden=true;$('aName').textContent=d[0];$('aHow').textContent=d[2];
+ $('aPad').replaceChildren(...Object.entries(d[3]).map(([k,n])=>{const b=document.createElement('button');b.textContent=n;if(k==='fire')b.className='go fire';hold(b,k);return b}));$('aPad').style.gridTemplateColumns=`repeat(${Math.max(1,Object.keys(d[3]).filter(k=>k!=='fire').length)},1fr)`;
+ for(const n in press)press[n]=false;document.activeElement?.blur();
+ const run=t=>{if(!A||id!==aRun)return;requestAnimationFrame(run);const real=Math.min(.1,(t-last)/1000);last=t;if(tab!=='play')return;if(A.over)A.t2=(A.t2||0)+real;
+  left+=real*Math.max(.1,Math.min(3,speedNow()));for(let n=0;left>=1/90&&n<40;n++){left-=1/90;stepArcade(A,1/90,held,press);for(const k in press)press[k]=false}
+  if(A.note){toast(A.note);A.note=''}arcadeView(A)};requestAnimationFrame(run);buttons()}
+$('arcList').replaceChildren(...ARCADE.map((d,i)=>{const b=document.createElement('button'),t=document.createElement('small');t.textContent=d[2];b.append(d[0],t);b.onclick=()=>openArcade(i);return b}));
+$('aAgain').onclick=()=>openArcade(A.i);$('aBack').onclick=()=>stopFeed();
+
+// Mirror any window, such as a real game running next to this page.
+let mir={shape:'all',look:'auto'};
+function mirrorFrame(v,w,h){const S=6,c=mirrorFrame.c??=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
+ const sh=mir.shape==='all'?h:Math.min(h,w*H/W);g.drawImage(v,0,(h-sh)/2,w,sh,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height).data,L=new Float32Array(W*H);
+ for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const i=(y*W*S+x)*4;L[fl(y/S)*W+fl(x/S)]+=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/(S*S)}
+ // Brightness follows the scene, so dark rooms still show something.
+ const q=[...L].sort((a,b)=>a-b),lo=q[fl(q.length*.05)],hi=q[fl(q.length*.95)],r=Math.max(12,hi-lo),l=(x,y)=>L[Math.max(0,Math.min(H-1,y))*W+Math.max(0,Math.min(W-1,x))];
+ return mapF((x,y)=>mir.look==='edge'?Math.hypot(l(x+1,y)-l(x-1,y),l(x,y+1)-l(x,y-1))>r*.45:(l(x,y)-lo)/r>(mir.look==='shade'?bay(x,y):.5))}
+$('mStart').onclick=async()=>{if(feed&&!G&&!A)return stopFeed();try{const s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false}),tr=s.getVideoTracks()[0];let last=mk(),on=true,el=null;
+  const done=()=>{on=false;tr.stop();if(el)el.srcObject=null;$('mStart').textContent='Pick a window';$('mBox').hidden=true};
+  // Reading frames straight from the capture keeps working while this page is behind the game.
+  if(window.MediaStreamTrackProcessor){const rd2=new MediaStreamTrackProcessor({track:tr}).readable.getReader();(async()=>{let t=0;while(on){const{value:v,done:d}=await rd2.read();if(d)break;const n=performance.now();if(n-t>60){t=n;last=mirrorFrame(v,v.displayWidth,v.displayHeight)}v.close()}})().catch(x=>log('Mirror error:',x.message))}
+  else{el=document.createElement('video');el.srcObject=s;el.muted=true;await el.play()}
+  setFeed(()=>{if(el?.videoWidth)last=mirrorFrame(el,el.videoWidth,el.videoHeight);return last},done);tr.onended=()=>stopFeed();$('mStart').textContent='Stop mirroring';$('mBox').hidden=false;looks()}
+ catch(x){if(x.name!=='NotAllowedError'){log('Mirror error:',x.name,x.message);toast('This browser would not share a window')}}};
+const looks=()=>{document.querySelectorAll('[data-ms]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ms===mir.shape));document.querySelectorAll('[data-ml]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ml===mir.look))};
+document.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{mir.shape=b.dataset.ms;looks()});document.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{mir.look=b.dataset.ml;looks()});
+if(!navigator.mediaDevices?.getDisplayMedia){$('mStart').disabled=true;$('mNote').textContent='Mirroring only works on a computer. On a phone, play Slime Dungeon instead.'}
+
+// ---------- Magic Display protocol ----------
+// Every packet is 16 bytes, AES-128-ECB. Browsers only offer CBC, and with a zero IV its first block is the same thing.
+const KEY=Uint8Array.from('34522a5b7a6e492c08090a9d8d2a23f8'.match(/../g),h=>parseInt(h,16)),Z=new Uint8Array(16);
+let key;const getKey=()=>key??=crypto.subtle.importKey('raw',KEY,'AES-CBC',false,['encrypt','decrypt']);
+const ecb=async b=>{const p=new Uint8Array(16);p.set(b);return new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv:Z},await getKey(),p)).slice(0,16)};
+const unecb=async c=>{const pad=await ecb(c.map(v=>v^16)),two=new Uint8Array(32);two.set(c);two.set(pad,16);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-CBC',iv:Z},await getKey(),two))};
+const cmdBytes=(t,...a)=>Uint8Array.from([t.length+a.length,...[...t].map(c=>c.charCodeAt(0)),...a]);
+function pack(f){const o=[],col=(x,a,b)=>{let v=0;for(let y=a;y<b;y++)v=v<<1|at(f,x,y);return v};
+ if(H===12)for(let x=0;x<f.w;x+=2)o.push(col(x,0,8),col(x,8,12)<<4|col(x+1,8,12),col(x+1,0,8));
+ else if(H===5)for(let x=0;x<f.w;x++)o.push(col(x,0,5));
+ else for(let x=0;x<f.w;x++)o.push(col(x,0,8),col(x,8,16));
+ return Uint8Array.from(o)}
+// Live mode starts lower down on some hats, so its rows can be nudged. Uploaded pictures and text are not affected.
+let nudge=0;const loadNudge=()=>{nudge=store.get('nudge'+H,H===5?3:0);$('nOut').textContent=nudge};
+const livePacket=(f,x)=>{let v=0;for(let y=0;y<H;y++)if(at(f,x,y))v|=1<<(15-y);v>>=Math.min(nudge,16-H);return Uint8Array.from([3,x,v>>8&255,v&255])};
+const ID=n=>`d44bc439-abfd-45a2-b575-9254161296${n}`,SVC='0000fee9-0000-1000-8000-00805f9b34fb';
+let dev=null,ch={},queue=Promise.resolve(),waits=[],busy=false,animating=false,live=false,ready=false,prev=[];
+const linked=()=>!!(dev?.gatt?.connected&&ch.cmd);
+function write(c,b,ack){const p=queue.then(async()=>{const d=await ecb(b);if(ack||!c.properties.writeWithoutResponse)return c.writeValueWithResponse?c.writeValueWithResponse(d):c.writeValue(d);return c.writeValueWithoutResponse?c.writeValueWithoutResponse(d):c.writeValue(d)});queue=p.catch(()=>{});return p}
+const cmd=(t,...a)=>{log('→',t,...a);return write(ch.cmd,cmdBytes(t,...a),true)};
+// Registers at once, so a fast answer is never missed. Resolves to null if the hat stays quiet.
+const wait=(p,ms)=>new Promise(r=>{const w={p,r};waits.push(w);setTimeout(()=>{waits=waits.filter(o=>o!==w);r(null)},ms)});
+async function onNote(e){const v=e.target.value,raw=new Uint8Array(v.buffer,v.byteOffset,v.byteLength).slice(0,16);if(raw.length<16)return;
+ const b=await unecb(raw),t=String.fromCharCode(...b.slice(1,1+Math.min(15,b[0]))).replace(/[^ -~]/g,'');log('←',t);const w=waits.find(o=>t.startsWith(o.p));if(w){waits=waits.filter(o=>o!==w);w.r(t)}}
+// In the Android app the hat keeps playing in the background, and a dropped link is picked up again.
+const APP=!!window.hatApp;let bye=false,hunting=false;
+async function comeBack(play){if(hunting)return;hunting=true;
+ for(let i=0;i<40&&!bye&&!linked();i++){$('status').textContent='Looking for your hat again…';await sleep(Math.min(15000,2000+i*1000));if(bye||linked())break;await connect(false,dev)}
+ hunting=false;if(!linked())return hatApp.idle();while(busy)await sleep(50);if(play&&appRun()&&!animating)animate()}
+window.hatBye=()=>{bye=true;stopAll();dev?.gatt.disconnect()};
+window.hatLog=log;
+window.hatNext=()=>{if(fNow!==null)pickFace((fNow+1)%FACES.length);else if(!feed)$('rand').click();if(linked()&&!busy&&appRun())animate()};
+async function connect(all,known){
+ if(linked()){bye=true;stopAll();await sleep(80);dev.gatt.disconnect();return}
+ if(!known)bye=false;
+ try{const optionalServices=[SVC];
+  dev=known||await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices}:{filters:[{namePrefix:'DSD-'},{services:[SVC]}],optionalServices});
+  $('status').textContent='Connecting…';
+  if(!dev.hatBound){dev.hatBound=true;dev.addEventListener('gattserverdisconnected',()=>{const was=animating;ch={};stopAll();busy=false;log('Disconnected');$('status').textContent='No hat connected';buttons();if(APP){if(bye)hatApp.idle();else comeBack(was)}})}
+  const s=await(await dev.gatt.connect()).getPrimaryService(SVC),c={};
+  for(const[k,n]of[['cmd','00'],['note','01'],['data','0a'],['live','0b']])c[k]=await s.getCharacteristic(ID(n));
+  await c.note.startNotifications();if(!c.note.hatBound){c.note.hatBound=true;c.note.addEventListener('characteristicvaluechanged',onNote)}
+  ch=c;const w=wait('STYPE',3000);await cmd('STYPE');const type=await w,m=/(\d+)X(\d+)/.exec(type||'');
+  log('Connected to',dev.name||'unnamed',type||'(no size reported)');
+  $('status').textContent=`Connected to ${dev.name||'your hat'}`;
+  if(m){const v=`${+m[2]}x${+m[1]}`;if([...$('size').options].some(o=>o.value===v)){if($('size').value!==v)resize(v)}else toast(`Your hat has a ${m[2]} × ${m[1]} screen, which this app can't draw on yet`)}
+ }catch(x){log('Connect error:',x.name,x.message);$('status').textContent='No hat connected';
+  if(x.name==='NotFoundError'){if(!all)toast('No hat picked. If it was not in the list, try "Can\'t find it?"')}
+  else{ch={};try{dev?.gatt?.disconnect()}catch{}if(!known){if(APP)hatApp.idle();toast('Could not connect. Close Magic Display, restart the hat and try again.')}}}
+ buttons()}
+async function upload(bytes){
+ for(let i=0;;i++){const w=wait('DATSOK',2500);await cmd('DATS',bytes.length>>8,bytes.length&255,0,0);if(await w)break;if(i>=2)throw Error('the hat did not answer');await sleep(300)}
+ for(let i=0;i<bytes.length;i+=15){const t=bytes.slice(i,i+15);await write(ch.data,Uint8Array.from([t.length,...t]),false);await sleep(60)}
+ const w=wait('DATCPOK',5000);await cmd('DATCP');if(!await w)throw Error('the hat did not confirm the picture')}
+let gap=store.get('gap',8),bundle=store.get('bundle',1),testing=false,sure=false; // the first picture waits for the hat to confirm each column
+async function pushFrame(f){
+ for(let k=0;k<6;k++)for(let x=k;x<W;x+=6){if(!live&&!animating)return;const p=livePacket(f,x),s=p[2]<<8|p[3];if(prev[x]===s)continue;await write(ch.live,p,sure&&!!ch.live.properties.write);prev[x]=s;await sleep(gap)}}
+async function enterLive(){ready=false;prev=Array(W).fill(-1);await cmd('MODE',1);await sleep(200);await cmd('SMVEW',1);await sleep(1500);ready=true;sure=true}
+async function backup(){await cmd('MODE',1);let last='';const end=performance.now()+6e5;
+ while(animating&&linked()){if(performance.now()>end){toast('Stopped after 10 minutes to go easy on the hat\'s memory');break}
+  const c=time(),f=styled(source(c),mv,fx,c),k=enc(f);if(k!==last){await upload(pack(f));last=k}await sleep(120)}}
+// Live sender. Before every message it looks at the newest picture and sends the column that is most out of date,
+// so it never wastes time finishing an old picture. Spare moments re-send old columns, which repairs lost ones.
+const bits=n=>{let c=0;for(;n;n&=n-1)c++;return c};
+async function stream(){const now=()=>performance.now(),want=Array(W),late=Array(W).fill(0),sent=Array(W).fill(now());let made=-99,busyMs=0,n=0,cols=0,t0=now(),fails=0,slow=0;
+ while(animating&&linked()){const t=now();
+  if(t-made>25){made=t;const c=time(),f=styled(source(c),mv,fx,c);for(let x=0;x<W;x++){const p=livePacket(f,x);want[x]=p[2]<<8|p[3];if(want[x]===prev[x])late[x]=0;else if(!late[x])late[x]=t}}
+  let best=-1,top=0;for(let x=0;x<W;x++)if(late[x]){const v=bits(want[x]^prev[x])+(t-late[x])/40+(x*7%W)/W;if(v>top){top=v;best=x}}
+  if(best<0||(!testing&&n%12===11)){const old=sent.indexOf(Math.min(...sent));if(best<0&&(testing||t-sent[old]<400)){await sleep(8);continue}best=old}
+  let xs=[best];if(bundle===5){const more=[...Array(W).keys()].filter(x=>x!==best&&late[x]).sort((a,b)=>late[a]-late[b]).slice(0,4);xs.push(...more)}
+  else if(bundle===7){const a=Math.min(best,W-7);xs=Array.from({length:7},(_,i)=>a+i)}
+  const body=bundle===7?[xs[0],...xs.flatMap(x=>[want[x]>>8,want[x]&255])]:xs.flatMap(x=>[x,want[x]>>8,want[x]&255]);
+  try{await write(ch.live,Uint8Array.from([body.length,...body]),false);fails=0}
+  catch(e){if(!linked()||++fails>20)throw e;slow=Math.min(30,slow+5);await sleep(20);continue} // the radio is full: ease off and try again
+  const u=now();for(const x of xs){prev[x]=want[x];sent[x]=u;late[x]=0}n++;cols+=xs.length;if(n%200===0&&slow)slow--;
+  if(gap+slow)await sleep(gap+slow);
+  busyMs+=now()-t; // only count time spent sending, not waiting for something to change
+  if(u-t0>1500){const r=cols*1000/busyMs,m=`Up to ${rd(r)} columns a second, so the whole hat can change ${(r/W).toFixed(1)} times a second.`;$('rate').textContent=m;$('spNote').textContent=m;cols=busyMs=0;t0=u}}}
+async function animate(){animating=busy=true;buttons();try{if($('backup').checked)await backup();else{await enterLive();const c=time();await pushFrame(styled(source(c),mv,fx,c));sure=false;log('First live picture sent, gap',gap,'bundle',bundle);await stream();if(linked())await cmd('SMVEW',0)}}catch(x){fail(x)}
+ animating=busy=false;speedNote();buttons()}
+let pushing=false,again=false;
+async function pushLive(){if(!live||!ready)return;if(pushing){again=true;return}pushing=true;try{do{again=false;await pushFrame(dup(frames[cur]))}while(again&&live)}catch(x){fail(x)}pushing=false}
+function stopAll(){animating=live=ready=false;$('live').setAttribute('aria-pressed',false)}
+function fail(x){log('Error:',x.message);toast('That did not go through: '+x.message+'. Hold the hat closer and try again.')}
+$('live').onclick=async()=>{if(live){stopAll();if(linked())await cmd('SMVEW',2).catch(fail);busy=false;return buttons()}
+ live=busy=true;stopFeed();strip=null;playing=false;$('live').setAttribute('aria-pressed',true);buttons();try{await enterLive();await pushLive()}catch(x){stopAll();busy=false;fail(x)}buttons()};
+$('send').onclick=async()=>{if(animating){animating=false;return}
+ if(appRun())return animate();
+ busy=true;buttons();try{await upload(pack(shown()));await cmd('MODE',+$('mode').value);await cmd('SPEED',hatSpeed());toast('It\'s on your hat!')}catch(x){fail(x)}busy=false;buttons()};
+$('light').onchange=()=>{store.set('light',+$('light').value);if(linked()&&!busy)cmd('LIGHT',+$('light').value).catch(fail)};
+// The Magic Display app stops at 100. The hat takes one byte, so up to 255 can be sent.
+const hatSpeed=()=>Math.max(0,Math.min(255,rd(speedNow()*50)));
+function speedNote(){if(animating)return;const s=speedNow(),raw=s*50;$('spNote').textContent=appRun()?s>8?'At this speed the hat skips ahead, because Bluetooth can only send so many pictures a second.':'':raw>255||raw<1?"That's past what the hat can do alone. Pick a movement in Styles to run it from the app at any speed.":raw>100?'Faster than the Magic Display app allows. Your hat may or may not go along with it.':''}
+function setSpeed(v){v=Math.max(.001,Math.min(1000,+v||1));$('spd').value=+v.toPrecision(3);$('speed').value=Math.log10(v);store.set('times',v);speedNote()}
+const tellSpeed=()=>{if(linked()&&!busy&&!appRun())cmd('SPEED',hatSpeed()).catch(fail)};
+$('speed').oninput=()=>setSpeed(10**$('speed').value);$('speed').onchange=tellSpeed;$('spd').onchange=()=>{setSpeed($('spd').value);tellSpeed()};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{setSpeed(b.dataset.s);tellSpeed()});
+function setNudge(n){nudge=Math.max(0,Math.min(4,n));store.set('nudge'+H,nudge);$('nOut').textContent=nudge;prev.fill(-1);pushLive()}
+$('nUp').onclick=()=>setNudge(nudge-1);$('nDown').onclick=()=>setNudge(nudge+1);
+$('lineup').onclick=()=>{if(!linked())return toast('Connect your hat first');if(!live){if(busy)return toast('Stop the animation first');stopFeed();keep();mv=null;fx=[];pickedStyle();strip=null;playing=false;frames=[mapF((x,y)=>x===0||y===0||x===W-1||y===H-1)];cur=0;refresh()}$('live').click()};
+$('backup').onchange=()=>store.set('backup',$('backup').checked);$('backup').checked=store.get('backup',false);
+const sendSet=()=>{document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===gap));document.querySelectorAll('[data-pk]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pk===bundle))};
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gap=+b.dataset.g;store.set('gap',gap);sendSet()});
+document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{bundle=+b.dataset.pk;store.set('bundle',bundle);sendSet()});sendSet();
+$('tStart').onclick=async()=>{if(testing)return stopFeed();if(!linked())return toast('Connect your hat first');if(live)return toast('Stop drawing live first');if(animating){animating=false;while(busy)await sleep(30)}
+ mv=null;fx=[];pickedStyle();setFeed(()=>{const t=performance.now()/1200,on=fl(t)%2===0;return mapF(()=>on)},()=>{testing=false;animating=false;$('tStart').textContent='Start speed test';$('rate').textContent=''});testing=true;$('backup').checked=false;store.set('backup',false);$('tStart').textContent='Stop speed test';animate()};
+
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>linked()?cmd(b.dataset.c).catch(fail):toast('Connect your hat first'));
+function buttons(){const on=linked(),anim=appRun();speedNote();$('mode').disabled=anim;$('connect').textContent=on?'Disconnect':hunting?'Stop looking':'Connect hat';$('all').hidden=on;
+ $('send').disabled=!on||(busy&&!animating);$('send').textContent=animating?'Stop animation':busy&&!live?'Sending…':anim?'Play on hat':'Send to hat';
+ $('lineup').textContent=live?'Done':'Show test box';$('live').disabled=!on||(busy&&!live);$('play').textContent=playing?'Pause':'Play';$('size').disabled=on&&busy;
+ $('hint').textContent=animating?APP?'You can switch apps or lock your phone. Your hat keeps playing.':'Keep this page open while it plays.':live?'Your hat copies every stroke. Press Draw live on hat again to stop.':!on?'You can make things now and connect your hat when you are ready.':anim?APP?'This keeps playing in the background.':'This plays while the page stays open.':'This stays on the hat even after you close the page.'}
+
+// ---------- Protogen faces: 36 x 5, left half drawn, right half mirrored ----------
+const _9='.........',EYE={
+open:['..####...','.######..','.#######.'],
+happy:['...###...','..#####..','.##...##.'],
+angry:['.##......','.#####...','..######.'],
+sad:['......##.','...#####.','.######..'],
+shut:[_9,_9,'.#######.'],
+curve:[_9,'.##...##.','..#####..'],
+wide:['..#####..','.##...##.','.##...##.','..#####..'],
+heart:['.##.##...','.#####...','..###....','...#.....'],
+heart2:[_9,'..#.#....','..###....','...#.....'],
+star:['....#....','..#####..','...###...','..#...#..'],
+star2:[_9,'....#....','...###...','....#....'],
+cross:['..#...#..','...#.#...','....#....','...#.#...','..#...#..'],
+swirl:['.######..','.#....#..','.#.##.#..','.#..#.#..','.####.#..'],
+swirl2:['.#.####..','.#.#..#..','.#.##.#..','.#....#..','.######..'],
+flat:[_9,'.#######.','..#####..'],
+squint:['.##......','...###...','.....###.','...###...','.##......'],
+shades:['#########','.########','.#######.','..#####..'],
+note:['...#####.','...#...#.','...#...#.','.###.###.'],
+big:['..#####..','.#######.','.##.####.','.#######.','..#####..'],
+tiny:[_9,'...##....','...##....']};
+EYE.cash=['..#####..','.##.#....','..#####..','....#.##.','..#####..'];
+for(const[k,c]of[['ask','?'],['bang','!']])EYE[k]=[...SMALL[c]].map(r=>{const b=n=>(+r>>n)&1?'##':'..';return'..'+b(2)+b(1)+b(0)+'.'});
+const MOUTH={ // rows 2, 3, 4 of the half nearest the middle
+smile:['#........','.##....##','...####..'],
+cat:[_9,'...#....#','....####.'],
+grin:['#########','.#.#.#.#.','..#######'],
+laugh:['.########','.########','...######'],
+flat:[_9,'..#######',_9],
+frown:['....#####','..###....','.##......'],
+zig:['..#...#..','.#.#.#.#.','#...#...#'],
+o:['......###','......#..','......###'],
+tongue:['..#######','......###','......###'],
+smirkL:[_9,_9,'..#######'],smirkR:['#........','.##......','...######'],
+none:[_9,_9,_9],
+t1:[_9,'...######','....#####'],
+t2:['...######','...#.....','....#####'],
+t3:['..#######','.########','...######']};
+// [name, eye, mouth, extras]
+const FACES=[
+['Hello','open','smile'],['Happy','happy','smile'],['Excited','happy','laugh',{bob:1}],['Cat smile','open','cat'],
+['UwU','curve','cat',{still:1}],['OwO','wide','cat'],['Squee','squint','cat',{still:1,bob:1}],['Blush','happy','smile',{blush:1}],
+['Love','heart','smile',{swap:'heart2',still:1}],['Starstruck','star','laugh',{swap:'star2',still:1}],['Wink','open','smile',{right:'curve'}],['Silly','happy','tongue'],
+['Angry','angry','zig'],['Grumpy','angry','flat'],['Evil grin','angry','grin'],['Smug','flat','smirkL',{mr:'smirkR'}],
+['Sad','sad','frown'],['Crying','sad','frown',{tears:1}],['Scared','wide','zig',{shake:1}],['Surprised','big','o'],
+['Unimpressed','flat','flat'],['Side eye','flat','flat',{look:1}],['Suspicious','flat','zig',{right:'open'}],['Shy','tiny','cat',{blush:1}],
+['Sleepy','curve','o',{still:1,ms:'t1'}],['Dizzy','swirl','zig',{swap:'swirl2',still:1}],['Knocked out','cross','tongue',{still:1}],['Confused','ask','zig',{right:'open'}],
+['Alert','bang','o',{flash:1}],['Cool','shades','smirkL',{still:1,mr:'smirkR'}],['Rich','cash','grin',{still:1}],['Music','note','smile',{still:1,bob:1}],
+['Visor scan','','none',{scan:1}],['Loading','','none',{load:1}],['Glitch','open','smile',{glitch:1}],['Error','cross','flat',{glitch:1,still:1}]];
+const PLAIN=new Set(['ask','bang','cash','note']);
+function face(i,t,talk=0){const[,eye,mouth,o={}]=FACES[i],g=Array.from({length:5},()=>Array(36).fill(0)),set=(x,y,v=1)=>{if(x>=0&&x<36&&y>=0&&y<5)g[y][x]=v};
+ const blink=!o.still&&M(t,4.6)>4.3,open=talk>.62?'t3':talk>.34?'t2':talk>.12?'t1':'',dx=o.look?[0,3,3,0,-1,-1][fl(t*.9)%6]:o.shake?fl(t*9)%2:0,dy=o.bob?fl(t*3)%2:0;
+ const eyeAt=(name,right)=>(EYE[name]||[]).forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='#')set((right?PLAIN.has(name)?27+x:35-x:x)+dx,y+(name==='squint'||name==='cross'||r.length&&EYE[name].length===5?0:dy))}));
+ if(eye){const e=blink?'shut':o.swap&&fl(t*2.5)%2?o.swap:eye;if(!(o.flash&&fl(t*3)%2)){eyeAt(e,false);eyeAt(blink?'shut':o.right||e,true)}}
+ const m=open||(o.ms&&fl(t*.8)%2?o.ms:mouth),mr=open||(o.mr||m);if(!o.load&&!(o.scan&&!open))for(const[q,side]of[[m,0],[mr,1]])MOUTH[q].forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='#')set(side?26-x:9+x,y+2)}));
+ if(eye&&!o.scan){set(17,0);set(18,0)}
+ if(o.blush)for(const x of[2,4,6]){set(x,4);set(35-x,4)}
+ if(o.tears)for(const x of[3,7]){const y=3+fl(t*4+x)%3;set(x,y);set(35-x,y)}
+ if(o.scan){const c=tri(t*.7)*31;for(let x=0;x<36;x++){set(x,0,x%2);set(x,4,x%2)}for(let x=0;x<5;x++)for(let y=1;y<4;y++)set(rd(c)+x,y)}
+ if(o.load){const p=M(t*.25,1)*32;for(let x=1;x<35;x++){set(x,0);set(x,4)}for(let y=1;y<4;y++){set(0,y);set(35,y);for(let x=2;x<2+p;x++)set(x,y,y===2||x%2)}}
+ const f=mk(),ox=fl((W-36)/2),oy=fl((H-5)/2),k=fl(t*8);for(let y=0;y<5;y++){const s=o.glitch&&rnd(fl(t*2))>.45&&rnd(y,k)>.55?rd((rnd(y,k,2)-.5)*12):0;for(let x=0;x<36;x++)if(g[y][x])put(f,x+ox+s,y+oy)}return f}
+let fNow=null,mic=null,chat=false,mood=0;
+function talkLevel(){if(mouthHeld)return rnd(fl(performance.now()/150),5)*.75+.25;if(mic){mic.an.getFloatTimeDomainData(mic.buf);let s=0;for(const v of mic.buf)s+=v*v;const v=Math.sqrt(s/mic.buf.length);mic.floor=v<mic.floor?v:mic.floor+(v-mic.floor)*.002;const l=Math.min(1,Math.max(0,v-mic.floor*1.6-.004)*$('sens').value);mic.l=l>mic.l?l:mic.l*.6+l*.4;return mic.l}
+ if(chat){const n=fl(performance.now()/170);return rnd(fl(n/14))>.25?rnd(n,5):0}return 0}
+function pickFace(i){const first=fNow===null;fNow=i;if(first){setFeed(t=>{if($('fShuffle').checked&&t-mood>8){mood=t;fNow=R(FACES.length);markFaces()}return face(fNow,t,talkLevel())},()=>{fNow=null;mood=0;markFaces()});mood=0}else mood=clk;markFaces()}
+const faceTiles=[];
+FACES.forEach((d,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');c.className='th';b.append(c,(i<9?i+1+'. ':i===9?'0. ':'')+d[0]);b.onclick=()=>pickFace(i);$('faceList').append(b);faceTiles.push({b,c,run:(s,t)=>face(i,t)})});
+function markFaces(){faceTiles.forEach((o,i)=>o.b.setAttribute('aria-pressed',i===fNow));$('fKeep').disabled=$('fEdit').disabled=fNow===null}markFaces();
+addEventListener('keydown',e=>{if(tab==='faces'&&/^[0-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!/number|text/.test(e.target.type||''))pickFace((+e.key+9)%10)});
+function micOff(){if(mic){mic.s.getTracks().forEach(t=>t.stop());mic.ac.close();mic=null}$('fMic').setAttribute('aria-pressed',false)}
+$('fMic').onclick=async()=>{if(mic)return micOff();try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(s).connect(an);await ac.resume();mic={s,ac,an,buf:new Float32Array(1024),floor:.02,l:0};chat=false;$('fChat').setAttribute('aria-pressed',false);$('fMic').setAttribute('aria-pressed',true);if(fNow===null)pickFace(0)}catch(x){log('Mic error:',x.name,x.message);toast('I couldn\'t use the microphone. Check that the browser is allowed to.')}};
+$('fChat').onclick=()=>{chat=!chat;if(chat)micOff();$('fChat').setAttribute('aria-pressed',chat);if(chat&&fNow===null)pickFace(0)};
+$('fKeep').onclick=async()=>{if(!linked())return toast('Connect your hat first');const f=face(fNow,0);if(animating){animating=false;while(busy)await sleep(30)}if(busy)return;busy=true;buttons();try{await upload(pack(f));await cmd('MODE',1);toast('That face stays on your hat, even with the page closed')}catch(x){fail(x)}busy=false;buttons()};
+$('fEdit').onclick=()=>{const i=fNow,fs=[face(i,0),face(i,FACES[i][3]?.still?.45:4.4)];stopFeed();use(fs,2);playing=false;go('draw')};
+
+// ---------- Controller: any button can run any action ----------
+const PADNAMES=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','Up','Down','Left','Right','Home'];
+const STARTER=[['A','face:1'],['B','face:8'],['X','face:12'],['Y','face:19'],['LB','facePrev'],['RB','faceNext'],['LT','mouth',1],['RT','face:10',1],['Up','face:2'],['Down','face:16'],['Left','face:3'],['Right','face:29'],['L3','face:5'],['R3','face:25'],['Select','rand'],['Start','play']];
+let binds=store.get('binds',null)||STARTER.map(([k,a,h])=>({k,a,h:!!h})),learn=null,mouthHeld=false,shown2=null,padName='';
+const down=new Set(),undoHold=new Map();
+const gameOn=()=>tab==='play'&&!!(G||A);
+const mine=()=>store.get('mine',[]).filter(d=>d.W===W&&d.H===H);
+// Everything a button can do, grouped for the menu.
+function actions(){return[
+ ['Faces',[...FACES.map((f,i)=>['face:'+i,f[0]]),['faceNext','Next face'],['facePrev','Previous face'],['faceRandom','Random face'],['mouth','Move the mouth while held'],['chat','Pretend to talk on or off'],['mic','Voice mouth on or off']]],
+ ['Message',[['text:','Show a message…']]],
+ ['Gallery',GAL.map((g,i)=>['gal:'+i,g[0]])],['My drawings',mine().map(d=>['mine:'+d.id,d.name])],
+ ['Hat',[['play','Play or stop'],['on','Screen on'],['off','Screen off'],['bright','Brighter'],['dim','Dimmer'],['faster','Faster'],['slower','Slower'],['normal','Normal speed']]],
+ ['Styles',[['rand','Surprise me'],['clear','Clear styles']]],['Movements',MOVES.map((m,i)=>['mv:'+i,m[0]])],['Effects on or off',EFFECTS.map((e,i)=>['fx:'+i,e[0]])],
+ ['Games',ARCADE.map((g,i)=>['game:'+i,g[0]])]]}
+const isShow=a=>/^(face|text|gal|mine)/.test(a);
+function show(fn,id){setFeed(fn,()=>{shown2=null});shown2=id}
+function where(){const s={strip,playing};const id=fNow!==null?'face:'+fNow:shown2;return()=>{if(id)act(id);else{stopFeed();strip=s.strip;playing=s.playing;buttons()}}}
+function act(a){const[k,...r]=a.split(':'),v=r.join(':'),n=+v;
+ if(k==='face')pickFace(n);
+ else if(k==='faceNext')pickFace(((fNow??-1)+1)%FACES.length);else if(k==='facePrev')pickFace(((fNow??0)+FACES.length-1)%FACES.length);else if(k==='faceRandom')pickFace(R(FACES.length));
+ else if(k==='text'){const f=textFrame(v||'HI',font).f;show(t=>view(f,t),a)}
+ else if(k==='gal'){const[,fps,g]=GAL[n],f=g();show(t=>f[fl(t*fps)%f.length],a)}
+ else if(k==='mine'){const d=mine().find(d=>d.id===n);if(!d)return toast('That drawing was deleted');const f=d.frames.map(dec);if(d.st){mv=d.st.mv;fx=[...d.st.fx];pickedStyle()}show(t=>f[fl(t*d.fps)%f.length],a)}
+ else if(k==='chat')$('fChat').click();else if(k==='mic')$('fMic').click();
+ else if(k==='rand')$('rand').click();else if(k==='clear')$('noStyle').click();
+ else if(k==='mv'){mv=mv===n?null:n;pickedStyle()}else if(k==='fx'){fx=fx.includes(n)?fx.filter(i=>i!==n):[...fx,n].slice(-4);pickedStyle()}
+ else if(k==='game'){go('play');openArcade(n)}
+ else if(k==='faster')setSpeed(speedNow()*1.5);else if(k==='slower')setSpeed(speedNow()/1.5);else if(k==='normal')setSpeed(1);
+ else if(k==='bright'||k==='dim'){const l=$('light');l.value=+l.value+(k==='bright'?15:-15);store.set('light',+l.value);if(linked())cmd('LIGHT',+l.value).catch(fail)}
+ else if(k==='on'||k==='off'){if(linked())cmd(k==='on'?'LEDON':'LEDOFF').catch(fail)}
+ else if(k==='play'){if(animating)animating=false;else if(linked()&&!busy&&appRun())animate();return}
+ if(linked()&&!busy&&appRun())animate()}
+const GAMEKEY={Up:'up',Down:'down',Left:'left',Right:'right','L stick up':'up','L stick down':'down','L stick left':'left','L stick right':'right',A:'fire',X:'fire',RT:'fire'};
+function padInput(name,on){if(on===down.has(name))return;on?down.add(name):down.delete(name);
+ if(on)$('padLast').textContent='Last pressed: '+name;
+ if(learn!==null){if(on){const i=learn;learn=null;if(i<0){if(!binds.some(b=>b.k===name))binds.unshift({k:name,a:'face:0',h:false});else toast(name+' is already in the list')}saveBinds()}return}
+ const g=GAMEKEY[name];if(g&&(gameOn()||!on))held[g]=on;if(gameOn()&&g){if(on)press[g]=true;return}
+ const b=binds.find(b=>b.k===name);if(!b)return;
+ if(b.a==='mouth'){mouthHeld=on;if(on&&fNow===null)act('face:0');return}
+ if(on){if(b.h&&isShow(b.a))undoHold.set(name,where());act(b.a)}else if(undoHold.has(name)){const u=undoHold.get(name);undoHold.delete(name);u()}}
+window.hatInput=padInput;
+function saveBinds(){store.set('binds',binds);drawBinds();tellApp()}
+function tellApp(){if(APP)hatApp.keys({names:binds.map(b=>b.k),learn:learn!==null})}
+function drawBinds(){const acts=actions();$('padAdd').textContent=learn===null?'Add a button':'Press a button now… (tap to cancel)';
+ $('bindList').replaceChildren(...binds.map(b=>{const row=document.createElement('div'),name=document.createElement('b'),sel=document.createElement('select'),del=document.createElement('button');row.className='bind';name.textContent=b.k;sel.setAttribute('aria-label','What '+b.k+' does');
+  for(const[g,list]of acts){if(!list.length)continue;const o=document.createElement('optgroup');o.label=g;for(const[v,l]of list)o.append(new Option(l,v));sel.append(o)}
+  const text=b.a.startsWith('text:');sel.value=text?'text:':b.a;if(sel.selectedIndex<0){sel.prepend(new Option('(deleted drawing)',b.a));sel.value=b.a}
+  sel.onchange=()=>{b.a=sel.value;saveBinds()};del.textContent='Remove';del.setAttribute('aria-label','Remove '+b.k);del.onclick=()=>{binds.splice(binds.indexOf(b),1);saveBinds()};row.append(name,sel,del);
+  if(text){const i=document.createElement('input');i.type='text';i.maxLength=80;i.placeholder='Your message';i.value=b.a.slice(5);i.oninput=()=>{b.a='text:'+i.value;store.set('binds',binds)};row.append(i)}
+  if(isShow(b.a)){const l=document.createElement('label'),c=document.createElement('input');l.className='check';c.type='checkbox';c.checked=b.h;c.onchange=()=>{b.h=c.checked;store.set('binds',binds)};l.append(c,'Only while held');row.append(l)}
+  return row}))}
+$('padAdd').onclick=()=>{learn=learn===null?-1:null;drawBinds();tellApp()};
+$('padReset').onclick=()=>{if(!$('padReset').dataset.sure){$('padReset').dataset.sure=1;$('padReset').textContent='Tap again to replace everything';return}delete $('padReset').dataset.sure;$('padReset').textContent='Use the starter set';binds=STARTER.map(([k,a,h])=>({k,a,h:!!h}));saveBinds()};
+// Keyboard keys can be used too, apart from while typing or playing.
+for(const n of['keydown','keyup'])addEventListener(n,e=>{if(APP||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName||'')||['Tab','Escape','Shift','Control','Alt','Meta'].includes(e.key))return;const k='Key '+(e.key===' '?'Space':e.key.length===1?e.key.toUpperCase():e.key),on=n==='keydown';
+ if(on&&learn===null&&(gameOn()||!binds.some(b=>b.k===k)))return;if(learn!==null&&!on)return;if(on)e.preventDefault();padInput(k,on)});
+// On a computer the browser reads the controller. In the Android app, the app does.
+let polling=false;
+async function poll(){if(polling||APP)return;polling=true;let names=new Set();while([...navigator.getGamepads()].some(Boolean)){const now=new Set();for(const p of navigator.getGamepads()){if(!p)continue;padName=p.id;
+  p.buttons.forEach((b,i)=>{if(b.pressed||b.value>.5)now.add(p.mapping==='standard'&&PADNAMES[i]||'Button '+(i+1))});
+  if(p.mapping==='standard')[['L stick',0],['R stick',2]].forEach(([s,i])=>{const x=p.axes[i]||0,y=p.axes[i+1]||0;if(x<-.6)now.add(s+' left');if(x>.6)now.add(s+' right');if(y<-.6)now.add(s+' up');if(y>.6)now.add(s+' down')})}
+  for(const n of now)if(!names.has(n))padInput(n,true);for(const n of names)if(!now.has(n))padInput(n,false);names=now;padShow();await sleep(16)}
+ for(const n of names)padInput(n,false);padName='';polling=false;padShow()}
+function padShow(){const t=padName?'Connected: '+padName.replace(/\s*\(.*/,''):'No controller yet. Pair it in your '+(APP?'phone':'computer')+'\'s Bluetooth settings, then press any button on it.';if($('padState').textContent!==t)$('padState').textContent=t}
+if(navigator.getGamepads&&!APP){addEventListener('gamepadconnected',poll);poll()}
+window.hatPad=(name,bg)=>{padName=name;$('padBgState').textContent=bg?'Background buttons are on.':'Background buttons are off.';padShow()};
+$('padApp').hidden=!APP;$('padPc').hidden=APP;$('padBg').onclick=()=>hatApp.padSettings();$('padPocket').onclick=()=>hatApp.pocket();
+drawBinds();padShow();tellApp();
+
+// ---------- Start ----------
+function resize(v){[W,H]=v.split('x').map(Number);$('size').value=v;frames=[mk()];cur=0;undo=[];mixTint();loadNudge();store.set('size',v);refresh();gallery();if(tab==='text')applyText();else{strip=null;if(pics&&tab==='picture')applyPic()}}
+function go(t){tab=t;if(t==='pad'){drawBinds();if(APP)hatApp.padStatus()}if(!['styles','more','pad'].includes(t)&&!(t==='faces'&&fNow!==null)&&!(t==='play'&&fNow===null))stopFeed();document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const n of['text','picture','draw','styles','gallery','faces','play','pad','more'])$('t-'+n).hidden=n!==t;if(t==='text')applyText();if(t==='draw'){strip=null;$('mode').value='1';refresh()}store.set('tab',t)}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{font=b.dataset.f;applyText()});
+$('msg').oninput=()=>applyText();$('size').onchange=()=>resize($('size').value);
+$('tint').onchange=()=>{mixTint();store.set('tint',$('tint').value);refresh();gallery()};
+$('copy').onclick=()=>navigator.clipboard.writeText($('log').textContent).then(()=>toast('Log copied'),()=>toast('Select the log and copy it by hand'));
+$('connect').onclick=()=>{if(hunting){bye=true;$('status').textContent='No hat connected';return hatApp.idle()}connect(false)};$('all').onclick=()=>connect(true);
+if(!navigator.bluetooth){$('connect').disabled=$('all').disabled=true;$('warn').hidden=false;
+ $('warn').textContent=/iPhone|iPad/.test(navigator.userAgent)?'Safari can\'t use Bluetooth. Open this page in the free Bluefy browser from the App Store to connect your hat.':'This browser can\'t use Bluetooth here. Open the page in Chrome or Edge to connect your hat. You can still make designs.'}
+$('msg').value=store.get('msg','HELLO!');$('light').value=store.get('light',60);$('tint').value=store.get('tint','rainbow');
+[W,H]=store.get('size','36x5').split('x').map(Number);$('size').value=W+'x'+H;
+const old=store.get('work');if(old&&old.W===W&&old.H===H)frames=old.frames.map(dec);
+mixTint();loadNudge();setSpeed(store.get('times',1));{const o=store.get('style',null);if(o){mv=MOVES[o.mv]?o.mv:null;fx=o.fx.filter(i=>EFFECTS[i])}}
+gallery();refresh();pickedStyle();go(store.get('tab','text'));requestAnimationFrame(loop);document.fonts?.ready.then(()=>{if(tab==='text'&&font==='big')applyText(false)});
+window.__hat={padInput,get fNow(){return fNow},get binds(){return binds},face,FACES,get G(){return G},solid,ARCADE,PIECES,hop,newArcade,stepArcade,arcadeFrame,plot,GAL,MOVES,EFFECTS,styled,ecb,unecb,cmdBytes,get frame(){return shown()}};
+}
+</script></body></html>

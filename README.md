@@ -1,0 +1,35 @@
+# Hat Lights
+
+Text, pixel art, animations, protogen faces and tiny games for Magic Display LED hats.
+
+## Android app
+
+1. On your phone, open the [latest release](../../releases/latest) and download `hat-lights.apk`.
+2. Open the file. Android asks you to allow installs from your browser the first time.
+3. Turn the hat on, close the Magic Display app, and press **Connect hat**.
+
+The hat keeps playing while you use other apps or lock the screen. A notification stays up while the hat is connected, with buttons for **Next look** and **Disconnect**. If your phone stops it anyway, set the app's battery use to **Unrestricted** in Android's settings.
+
+Needs Android 8 or newer.
+
+### Controllers
+
+Pair a controller in Android's Bluetooth settings, then open the **Controller** tab to choose what each button does. **Pocket mode** blacks out the screen while every button and stick keeps working. **Background buttons** is optional and uses an Android accessibility service, so buttons also work while another app is open. Android 13 and newer may block that switch for apps installed from a file: open the app's **App info** page, tap the three dots, and choose **Allow restricted settings**.
+
+## Computer
+
+Download `index.html` and open it in Chrome or Edge.
+
+## How it's put together
+
+- `index.html` is the whole app.
+- `android/` wraps the same page in a small Android app that handles Bluetooth and background playing. `android/build.sh` builds it, and GitHub does that on every push.
+
+The signing key is kept in the GitHub Actions cache. If GitHub clears it (after about a week without builds), the next version gets a new key, and you need to uninstall the old app before installing it. That erases saved drawings.
+
+## Thanks
+
+- Bluetooth protocol: [BryanGEP/casco-led](https://github.com/BryanGEP/casco-led) (MIT) and [Liberated Bread](https://github.com/liberatedbread/liberatedbread-protocol-specs) (Apache 2.0)
+- 12-row font: [Spleen](https://github.com/fcambus/spleen) by Frederic Cambus (BSD 2-Clause)
+
+Full notices are inside `index.html`. This is an independent project, not made by the Magic Display company.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pad">Lets your controller change your LED hat while you use other apps. It only reacts to the buttons you set up in Hat Lights, and can\'t see your screen.</string>
+    <color name="yellow">#FFCF24</color>
+    <style name="Hat" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/yellow</item>
+        <item name="android:statusBarColor">@color/yellow</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">#D4213D</item>
+    </style>
+</resources>
