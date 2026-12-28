@@ -12,6 +12,10 @@ The hat keeps playing while you use other apps or lock the screen. A notificatio
 
 Needs Android 8 or newer.
 
+### Faces and voice
+
+The **Faces** tab has 36 protogen faces and a face maker. **Tune to my voice** learns your loudness, pitch and vowel sounds so the mouth moves like yours. **Voice commands** learns words you record and runs whatever you link to them. All of it runs on the device, and no sound is saved or sent.
+
 ### Controllers
 
 Pair a controller in Android's Bluetooth settings, then open the **Controller** tab to choose what each button does. Switch on **Hat Lights controller** in Android's Accessibility settings to use it over other apps. The app can then swallow all controller input so other apps don't react, and **Black out** can cover the screen on top of any app while the controller keeps working. Android doesn't pass on controller buttons when the screen is really off. Android 13 and newer may block that setting for apps installed from a file: open the app's **App info** page, tap the three dots, and choose **Allow restricted settings**.

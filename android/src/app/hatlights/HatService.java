@@ -15,6 +15,7 @@ import android.os.PowerManager;
 public class HatService extends Service {
     private static final String CHANNEL = "hat";
     private PowerManager.WakeLock awake;
+    private int shown = -1;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -51,6 +52,12 @@ public class HatService extends Service {
         int type = 0;
         if (Build.VERSION.SDK_INT >= 29) type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
         if (Build.VERSION.SDK_INT >= 30 && hat.mic) type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+        if (shown == type) {
+            // Asking again from the background would make Android take the microphone away, so only redraw it.
+            getSystemService(NotificationManager.class).notify(1, note);
+            return;
+        }
+        shown = type;
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(1, note, type);
             else startForeground(1, note);

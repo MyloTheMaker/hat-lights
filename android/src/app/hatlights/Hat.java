@@ -543,7 +543,6 @@ final class Hat {
 
     void disconnect() {
         closeLink();
-        mic = false;
         service(false);
     }
 }
