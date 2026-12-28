@@ -14,7 +14,15 @@ Needs Android 8 or newer.
 
 ### Faces and voice
 
-The **Faces** tab has 36 protogen faces and a face maker. **Tune to my voice** learns your loudness, pitch and vowel sounds so the mouth moves like yours. **Voice commands** learns words you record and runs whatever you link to them. All of it runs on the device, and no sound is saved or sent.
+The **Faces** tab has 60 protogen faces and a face maker. **Tune to my voice** learns your loudness, pitch and vowel sounds so the mouth moves like yours. **Voice commands** learns words you record and runs whatever you link to them. All of it runs on the device, and no sound is saved or sent.
+
+### On the hat itself
+
+Hold **Options** (or Start) on a controller to open a menu on the hat. Pick games, faces, shows and settings without touching the phone. Leave the phone unlocked with **Black out** on, because Android stops passing on buttons when the screen is really off.
+
+### Games
+
+Fifteen games made for a 36×5 screen, including **Beat Hat**, a rhythm game with five built-in tunes. It can also turn your own audio files into levels.
 
 ### Controllers
 

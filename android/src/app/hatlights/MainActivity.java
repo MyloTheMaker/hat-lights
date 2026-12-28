@@ -10,10 +10,16 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.webkit.ValueCallback;
+import android.widget.Toast;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 /** The window. The page itself lives in {@link Hat}, so closing this window doesn't stop the hat. */
 public class MainActivity extends Activity {
-    private static final int PICTURE = 1;
+    private static final int PICTURE = 1, SAVE = 2;
+    private String saving;
     private ValueCallback<Uri[]> picture;
     private Runnable granted, refused;
     private Blackout cover;
@@ -102,18 +108,43 @@ public class MainActivity extends Activity {
         if (next != null) next.run();
     }
 
-    void choosePicture(ValueCallback<Uri[]> callback) {
+    void chooseFile(ValueCallback<Uri[]> callback, String[] accept) {
         if (picture != null) picture.onReceiveValue(null);
         picture = callback;
         try {
-            startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), PICTURE);
+            String type = accept != null && accept.length > 0 && accept[0].contains("/") ? accept[0].split(",")[0] : "*/*";
+            // Phones label backup files in different ways, so let the person see every file for those.
+            if (type.endsWith("json")) type = "*/*";
+            startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType(type).addCategory(Intent.CATEGORY_OPENABLE), PICTURE);
         } catch (RuntimeException e) {
             picture = null;
             callback.onReceiveValue(null);
         }
     }
 
+    void saveFile(String name, String text) {
+        saving = text;
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, name), SAVE);
+        } catch (RuntimeException e) {
+            saving = null;
+            Toast.makeText(this, "This phone has nowhere to save files", Toast.LENGTH_LONG).show();
+        }
+    }
+
     @Override protected void onActivityResult(int request, int result, Intent data) {
+        if (request == SAVE) {
+            String text = saving;
+            saving = null;
+            if (result != RESULT_OK || data == null || data.getData() == null || text == null) return;
+            try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                out.write(text.getBytes(StandardCharsets.UTF_8));
+                Toast.makeText(this, "Backup saved", Toast.LENGTH_SHORT).show();
+            } catch (IOException | RuntimeException e) {
+                Toast.makeText(this, "The backup couldn't be saved", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         if (request != PICTURE || picture == null) return;
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
         picture.onReceiveValue(uri == null ? null : new Uri[]{uri});

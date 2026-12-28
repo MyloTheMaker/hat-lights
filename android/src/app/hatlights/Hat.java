@@ -147,7 +147,7 @@ final class Hat {
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams p) {
                 if (activity == null) return false;
-                activity.choosePicture(callback);
+                activity.chooseFile(callback, p.getAcceptTypes());
                 return true;
             }
 
@@ -240,6 +240,11 @@ final class Hat {
                 if (PadService.instance != null) PadService.instance.refresh();
                 pad.bound = new HashSet<>();
                 for (int i = 0; i < a.getJSONArray("names").length(); i++) pad.bound.add(a.getJSONArray("names").getString(i));
+                answer(id, true, "");
+                break;
+            case "rumble": pad.rumble(a.getInt("ms"), a.getDouble("strong")); answer(id, true, ""); break;
+            case "save":
+                if (activity != null) activity.saveFile(a.getString("name"), a.getString("text"));
                 answer(id, true, "");
                 break;
             case "padStatus": pad.status(); answer(id, true, ""); break;

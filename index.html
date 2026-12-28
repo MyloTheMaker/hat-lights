@@ -43,6 +43,7 @@ section{display:grid;gap:14px}h2{font-size:20px;margin:0;line-height:1.2}p{margi
 #crop{width:100%;border-radius:8px;background:#120c14;touch-action:none;cursor:grab;display:block}.drop{display:grid;place-items:center;text-align:center;gap:4px;min-height:150px;border:3px dashed var(--ink);border-radius:16px;padding:16px;cursor:pointer;font-size:18px;font-weight:700}.drop small{font-weight:400;font-size:15px}.drop.over{background:var(--hot);color:var(--onhot)}.drop input{max-width:100%;font-size:15px;font-weight:400}
 .stack{display:grid;gap:14px}.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:24px;height:24px;accent-color:var(--hot)}
 .views{display:grid;grid-template-columns:1fr 1fr;gap:6px}.views button{padding:8px 6px}.meter{position:relative;height:22px;border-radius:11px;background:#120c14;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#7d6a86}.meter i.hot,#tuneBar{background:#5fe07a!important}.meter b{position:absolute;top:0;width:3px;height:100%;background:#ffd23f}.tune{border:3px solid var(--hot);border-radius:16px;padding:16px;display:grid;gap:10px}#tuneSay{font-size:19px;font-weight:700;line-height:1.35}.cmd{display:grid;gap:8px;padding:12px 0;border-top:2px solid color-mix(in srgb,var(--ink) 20%,transparent)}#mkGrid{width:100%;display:block;touch-action:none;background:#120c14;border-radius:8px;cursor:crosshair}.extras{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 10px}
+input[type=file]{max-width:100%}.step{display:grid;grid-template-columns:1fr 76px auto;gap:6px}.step input[type=text]{grid-column:1/-1}.step button{padding:8px 12px}
 #frames{display:flex;gap:8px;overflow-x:auto;padding:4px}#frames button{flex:none;width:104px;padding:6px;min-height:0;display:grid;font-size:13px}#frames canvas{width:100%;background:#120c14}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:90vw;width:max-content;font-weight:500;z-index:9}
 #warn{background:var(--hot);color:var(--onhot);padding:14px 16px;border-radius:14px}
@@ -122,16 +123,20 @@ summary::before{content:'▸';margin-right:8px}details[open]>summary::before{con
   <div id="fv-make" class="stack" hidden><select id="mkMine" aria-label="Which face"></select><canvas id="mkGrid" aria-label="Face drawing grid"></canvas><p class="note">Tap or drag to draw. The sides are the eyes, and the lower middle is the mouth. It can blink and talk like the others.</p>
    <label class="check"><input type="checkbox" id="mkMirror" checked>Draw both sides at once</label><div class="two"><select id="mkEyes" aria-label="Start with these eyes"></select><select id="mkMouth" aria-label="Start with this mouth"></select></div><div class="extras" id="mkExtra"></div>
    <label>Name<input type="text" id="mkName" maxlength="24" autocomplete="off"></label><div class="row"><button id="mkSave" class="go">Save face</button><button id="mkClear">Clear</button><button id="mkDel">Delete this face</button></div></div></section>
- <section id="t-play"><h2>Hat arcade</h2><div class="games" id="arcList"></div>
-  <div id="arcBox" class="stack" hidden><h2 id="aName"></h2><canvas id="arc" aria-label="Game screen"></canvas><p id="aHud"></p><div class="pad" id="aPad"></div><p class="note" id="aHow"></p><div class="row"><button id="aAgain">Restart</button><button id="aBack">All games</button></div>
+ <section id="t-play"><h2>Hat menu</h2><p>Hold <b>Options</b> (or Start) on your controller to pick games, faces and more on the hat itself. Left and right choose, ✕ (A) opens, ○ (B) goes back.</p><div class="row"><button id="hmOpen">Open it now</button></div><p class="note" id="hmNow" role="status"></p><h2>Hat arcade</h2><div class="games" id="arcList"></div>
+  <div id="arcBox" class="stack" hidden><h2 id="aName"></h2><canvas id="arc" aria-label="Game screen"></canvas><p id="aHud"></p><div class="pad" id="aPad"></div><p class="note" id="aHow"></p><div id="beatSet" class="stack" hidden><div class="two"><label>Song<select id="bSong"></select></label><label>Difficulty<select id="bDiff"></select></label></div>
+   <label>Use your own song<input type="file" id="bFile" accept="audio/*"></label><p class="note">It finds the beats by itself. Songs with clear drums work best, and it's forgotten when you close the app.</p>
+   <label>Sound delay fix<input type="range" id="beatOff" min="-100" max="400" step="10" value="0"></label><p class="note">Using Bluetooth headphones? Slide right until the notes match what you hear. Watch the phone or computer for the tightest timing, because the hat runs slightly behind.</p></div>
+  <div class="row"><button id="aAgain">Restart</button><button id="aPause">Pause</button><button id="aBack">All games</button></div>
   <p class="note">The Speed slider changes the game speed too. Try Slow if you want to play by looking at the hat.</p></div>
+  <label class="check"><input type="checkbox" id="gSound" checked>Game sounds</label><label class="check"><input type="checkbox" id="gRumble" checked>Controller rumble</label>
   <h2>Real Doom</h2><p>Run Doom in another window or browser tab, then pick it here. Your hat shows what the game shows.</p>
   <div class="row"><button id="mStart" class="go">Pick a window</button></div><p class="note" id="mNote">Then press Play on hat. Keep the game's window visible, not minimised.</p>
   <div id="mBox" class="stack" hidden><div class="row"><button data-ms="all">Squash it all in</button><button data-ms="mid">Middle strip</button></div><div class="row"><button data-ml="auto">Solid</button><button data-ml="shade">Shaded dots</button><button data-ml="edge">Outlines</button></div></div>
   <h2>Slime Dungeon</h2><p>A tiny original shooter in the same spirit. It works on phones too.</p><div class="row"><button id="gStart" class="go">Start game</button></div>
   <div id="gameBox" class="stack" hidden><canvas id="game" aria-label="Slime Dungeon game view"></canvas><p id="hud"></p>
   <div class="pad"><button data-k="left">Turn left</button><button data-k="up">Go</button><button data-k="down">Back</button><button data-k="right">Turn right</button><button data-k="fire" class="go fire">Fire</button></div><p class="note">Keyboard: arrows or WASD to move, space to fire.</p></div></section>
- <section id="t-gallery"><h2>Ready to wear</h2><div class="gal" id="gal"></div><h2>Your drawings</h2><div class="gal" id="mine"></div><p class="note" id="none">Nothing saved yet. Draw something, then press Save to gallery.</p></section>
+ <section id="t-gallery"><h2>Live</h2><p class="note">The sound ones use your microphone, so they dance to whatever is playing around you.</p><div class="row" id="liveList"></div><h2>Shows</h2><p>A show plays a list of looks one after another, on repeat.</p><div id="showList"></div><div class="row"><button id="showAdd">New show</button></div><h2>Ready to wear</h2><div class="gal" id="gal"></div><h2>Your drawings</h2><div class="gal" id="mine"></div><p class="note" id="none">Nothing saved yet. Draw something, then press Save to gallery.</p></section>
  <section id="t-pad"><h2>Controller</h2><p id="padState"></p><p class="note" id="padLast" role="status"></p>
   <div id="padApp" class="stack"><h2>Use it over other apps</h2><p>Switch on <b>Hat Lights controller</b> in Android's Accessibility settings, and your controller works while you use other apps.</p>
   <div class="row"><button id="padBg">Open Accessibility settings</button></div><p class="note" id="padBgState"></p>
@@ -141,7 +146,9 @@ summary::before{content:'▸';margin-right:8px}details[open]>summary::before{con
   <p class="note" id="padPc">On a computer, keep this page in front, because browsers stop reading controllers in hidden pages. Keyboard keys work here too.</p>
   <h2>What each button does</h2><div class="row"><button id="padAdd">Add a button</button><button id="padReset">Use the starter set</button></div>
   <p class="note" id="padGame"></p><div id="bindList"></div></section>
- <section id="t-more"><h2>Hat controls</h2><div class="row"><button data-c="LEDON">Screen on</button><button data-c="LEDOFF">Screen off</button></div>
+ <section id="t-more"><div id="appOnly" class="stack"><label class="check"><input type="checkbox" id="auto" checked>Connect to my hat when the app opens</label></div>
+  <h2>Back up everything</h2><p>Saves your faces, drawings, buttons, voice commands, shows and scores in one file. Use it to move between your phone and computer.</p><div class="row"><button id="bkSave">Save a backup</button></div><label>Restore a backup<input type="file" id="bkFile" accept="application/json,.json"></label><p class="note">Restoring replaces what's here now. The file includes your voice tuning as numbers, never recordings.</p>
+ <h2>Hat controls</h2><div class="row"><button data-c="LEDON">Screen on</button><button data-c="LEDOFF">Screen off</button></div>
   <label>Screen size<select id="size"><option value="36x5">36 × 5</option><option value="48x12">48 × 12</option><option value="64x16">64 × 16</option></select></label>
   <p class="note">This sets itself when your hat connects. 64 × 16 is experimental.</p>
   <h2>Animation height</h2><p>If animations sit too high or low on your hat, show the test box and nudge it until all four sides are visible.</p>
@@ -504,7 +511,7 @@ document.querySelectorAll('[data-k]').forEach(b=>hold(b,b.dataset.k));
 // ---------- Hat arcade: every game is drawn on a 36 x 5 grid ----------
 // A game has start(a), step(a,dt,k,p) and draw(a,px). k = keys held, p = keys just pressed.
 // px(x,y,c): 1 you, 2 friendly, 3 danger, 4 pickup (blinks on the hat), 5 scenery.
-const GW=36,GH=5,INK=['','#ffffff','#5fe07a','#ff5a5a','#ffd23f','#7d8cff'];
+const GW=36,GH=5,INK=['','#ffffff','#5fe07a','#ff5a5a','#ffd23f','#7d8cff','#ff6bd6','#4dd8ff','#ff9d3b'];
 const lose=(a,m='Game over')=>{a.over=true;a.msg=m},clampY=(v,h)=>Math.max(0,Math.min(GH-h,v)),R=n=>fl(Math.random()*n);
 // Hat Hopper is built from pieces. Each starts and ends on solid ground, so any order can be finished.
 const PIECES=[
@@ -592,7 +599,7 @@ const stack={
  step(a,dt,k,p){a.o+=dt*(3+a.score*.13);const span=GH-a.h,q=M(a.o,2*Math.max(1,span));a.y=Math.min(span,rd(q>span?2*Math.max(1,span)-q:q));if(!(p.fire||p.up))return;
   const l=a.c.at(-1),y0=Math.max(a.y,l.y),y1=Math.min(a.y+a.h,l.y+l.h);if(y1<=y0)return lose(a,'Missed!');if(y1-y0===a.h&&++a.good%6===0&&a.h<3)a.h++;else if(y1-y0<a.h){a.h=y1-y0;a.good=0}a.c.push({y:Math.min(y0,GH-a.h),h:a.h});a.score++;a.o=R(8)},
  draw(a,px){const s=Math.max(0,a.c.length-26);a.c.slice(s).forEach((c,x)=>{for(let i=0;i<c.h;i++)px(x,c.y+i,(x+s)%2?2:5)});for(let i=0;i<a.h;i++)px(a.c.length-s+1,(a.y||0)+i,1)},hud:a=>`Block size ${a.h}`};
-const tug={
+const tug={sides:true,
  start(a){a.x=0;a.wait=1.5},
  step(a,dt,k,p){if((a.wait-=dt)>0)return;a.x+=(p.right?1:0)-(p.left?1:0);if(Math.abs(a.x)>=15){a.score=1;lose(a,a.x<0?'Left team wins!':'Right team wins!')}},
  draw(a,px){const c=18+a.x;for(let x=0;x<GW;x++)px(x,2,5);for(let y=0;y<5;y++){px(c-1,y,1);px(c,y,1);px(2,y,y%2?0:2);px(33,y,y%2?0:3)}},hud:a=>a.wait>0?'Get ready…':'Pull!',plain:true};
@@ -606,26 +613,147 @@ const ARCADE=[
 ['Brick Buster',brick,'Keep the ball going and clear the wall.',{up:'Up',down:'Down'}],
 ['Paddle Duel',duel,'You against the hat. First to 7 wins.',{up:'Up',down:'Down'}],
 ['Stack Up',stack,'Stop each block in line with the last one. Anything sticking out gets cut off.',{fire:'Stop'}],
-['Tug Hat',tug,'Two players! Mash your button faster than your friend. On a keyboard, left is A and right is L.',{left:'Left team',right:'Right team'}]];
+['Tug Hat',tug,'Two players! Mash your button faster than your friend. The left player uses the arrows or L1, the right player uses the shapes or R1. On a keyboard, use A and L.',{left:'Left team',right:'Right team'}]];
+// ---------- Sound for games ----------
+let ac2=null;const audio=()=>{try{ac2??=new AudioContext();if(ac2.state==='suspended'&&!(A&&A.paused))ac2.resume();return ac2}catch{return null}};
+function blip(f,d=.09,type='square',v=.05){if(!$('gSound').checked)return;const c=audio();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d)}
+function rumble(ms=90,strong=.6){if(!$('gRumble').checked)return;if(APP)return hatApp.rumble({ms,strong});for(const p of navigator.getGamepads?.()||[])p?.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:strong*.7}).catch(()=>{})}
+
+// ---------- Beat Hat: a rhythm game with its own tunes, or yours ----------
+const SONGS=[
+{n:'Pixel Parade',bpm:120,root:60,prog:[0,7,9,5],minor:[2],scale:[0,2,4,7,9],lead:'square',seed:11},
+{n:'Neon Paws',bpm:140,root:57,prog:[0,8,3,10],minor:[0],scale:[0,3,5,7,10],lead:'sawtooth',seed:23},
+{n:'Visor Overdrive',bpm:165,root:52,prog:[0,0,8,10],minor:[0,1],scale:[0,3,5,7,10],lead:'sawtooth',seed:37},
+{n:'Sleepy Bytes',bpm:92,root:65,prog:[0,9,5,7],minor:[1],scale:[0,2,4,7,9],lead:'triangle',seed:5},
+{n:'Snack Run',bpm:150,root:62,prog:[0,5,7,5],minor:[],scale:[0,2,4,7,9],lead:'square',seed:71}];
+const DIFFS=[{n:'Easy',gap:.46,w:.6,v:11,hurt:1},{n:'Normal',gap:.28,w:.35,v:14,hurt:2},{n:'Hard',gap:.165,w:0,v:18,hurt:2.5}];
+// Writes a tune from its settings: drums, bass, chords and a melody. The melody's notes become the ones you hit.
+function compose(s){const st=60/s.bpm/4,bars=rd(56/(st*16)),notes=[],hits=[];let m=4;
+ for(let b=0;b<bars;b++){const ch=s.prog[b%4],sec=fl(b/4),quiet=b<2||b>=bars-1,minor=s.minor.includes(b%4),third=minor?3:4;
+  for(let i=0;i<16;i++){const t=.6+(b*16+i)*st;
+   if(i%4===0&&b)notes.push(['kick',t]);if(i%8===4&&b>1)notes.push(['snare',t]);if(i%2===0&&!quiet)notes.push(['hat',t,i%4===2?.06:.03]);
+   if(i%8===0||(i===6||i===14)&&!quiet)notes.push(['tone',t,s.root+ch-24,st*1.7,'triangle',.22]);
+   if(i%8===0&&b>1)for(const k of[0,third,7])notes.push(['tone',t,s.root+ch+k-12,st*6,'sine',.045]);
+   // The same four-bar idea comes back, so tunes feel familiar the second time round.
+   const r=rnd(s.seed+(sec%2)*7+fl(sec/4)*3,b%4*16+i,1),want=i%4===0?.92:i%2===0?.55:.16;
+   if(r<want*(quiet?.5:1)){m=Math.max(0,Math.min(9,m+fl(rnd(s.seed+sec%2,b%4*16+i,2)*5)-2));const p=s.scale[m%5]+12*fl(m/5);notes.push(['tone',t,s.root+p+(ch===0?0:0),st*(i%4===0?2.6:1.6),s.lead,.085]);hits.push({t,p:m/9,w:i%4===0?1:i%2===0?.5:.2})}}}
+ return{notes,hits,len:.6+bars*16*st+1.2}}
+async function renderTune(s){const{notes,hits,len}=compose(s),sr=22050,c=new OfflineAudioContext(1,Math.ceil(len*sr),sr),nb=c.createBuffer(1,sr*.2,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const env=(g,t,v,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0006,t+d)};
+ for(const[k,t,x,d,type,v]of notes){const g=c.createGain();g.connect(c.destination);
+  if(k==='tone'){const o=c.createOscillator();o.type=type;o.frequency.value=440*2**((x-69)/12);env(g,t,v,d);o.connect(g);o.start(t);o.stop(t+d+.02)}
+  else if(k==='kick'){const o=c.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);env(g,t,.5,.18);o.connect(g);o.start(t);o.stop(t+.2)}
+  else{const o=c.createBufferSource(),f=c.createBiquadFilter();o.buffer=nb;f.type='highpass';f.frequency.value=k==='hat'?7000:1500;env(g,t,k==='hat'?x:.16,k==='hat'?.04:.13);o.connect(f).connect(g);o.start(t);o.stop(t+.18)}}
+ return{buffer:await c.startRendering(),hits}}
+// Finds the beats in any song: moments when the sound suddenly gets fuller, and which pitch range did it.
+async function findBeats(buf){const n=1024,sr=buf.sampleRate,a=buf.getChannelData(0),b=buf.numberOfChannels>1?buf.getChannelData(1):a,F=makeFFT(n),hop=512,frames=fl((a.length-n)/hop),flux=new Float32Array(frames),low=new Float32Array(frames),cen=new Float32Array(frames);let old=new Float32Array(n/2);
+ const w=Float32Array.from({length:n},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/n));for(let f=0;f<frames;f++){for(let i=0;i<n;i++){F.re[i]=(a[f*hop+i]+b[f*hop+i])*.5*w[i];F.im[i]=0}F.run();let s=0,c=0,l=0;for(let k=2;k<n/2;k++){const m=Math.log1p(80*Math.hypot(F.re[k],F.im[k])),d=m-old[k];old[k]=m;if(d>0){s+=d;c+=d*Math.log2(k);if(k*sr/n<200)l+=d}}flux[f]=s;cen[f]=s?c/s:0;low[f]=l;if(f%400===0)await sleep(0)}
+ const hits=[],W2=rd(.45*sr/hop);let sum=0;const pre=new Float64Array(frames+1);for(let f=0;f<frames;f++)pre[f+1]=sum+=flux[f];
+ for(let f=3;f<frames-3;f++){const x=Math.max(0,f-W2),y=Math.min(frames,f+W2),mean=(pre[y]-pre[x])/(y-x),v=flux[f];if(v>mean*1.35+3&&v>=flux[f-1]&&v>flux[f+1]&&v>=flux[f-2]&&v>flux[f+2])hits.push({t:(f*hop+n/2)/sr,p:cen[f],w:Math.min(1,(v/mean-1.35)/1.6)})}
+ const c=hits.map(h=>h.p).sort((a,b)=>a-b);for(const h of hits)h.p=c.indexOf(h.p)/Math.max(1,c.length-1);return hits}
+// Turns musical moments into notes for four buttons, thinned out for the difficulty.
+function chart(hits,diff){const d=DIFFS[diff],out=[],ps=hits.map(h=>h.p).sort((a,b)=>a-b),rank=p=>(ps.indexOf(p)+ps.lastIndexOf(p))/2/ps.length;let last=-9,lane=-1,same=0;for(const h of hits){if(h.t<1.6||h.w<d.w&&h.t-last<d.gap*2.2)continue;if(h.t-last<d.gap){if(out.length&&h.w>out.at(-1).w+.35&&h.t-(out.at(-2)?.t??-9)>=d.gap)out.pop();else continue}
+  let l=3-Math.min(3,fl(Math.max(0,Math.min(.99,rank(h.p)+(rnd(out.length,7)-.5)*.3))*4)); // high notes at the top
+  if(l===lane){if(++same>1){l=(l+1+fl(rnd(out.length,3)*3))%4;same=0}}else same=0;lane=l;last=h.t;out.push({t:h.t,l,w:h.w,s:0})}return out}
+const LANE=['up','left','right','down'],ROW=[0,1,3,4],LINK=[6,7,8,2];
+const beat={four:a=>a.phase==='play',real:true,
+ songs:()=>ownSong?[...SONGS,ownSong]:SONGS,
+ start(a){a.phase='pick';a.song=Math.min(store.get('beatSong',0),beat.songs().length-1);a.diff=store.get('beatDiff',0);a.glow=[0,0,0,0]},
+ text:a=>a.phase==='pick'?beat.songs()[a.song].n+' '+DIFFS[a.diff].n:a.phase==='load'?'LOADING':'',
+ step(a,dt,k,p){if(a.phase==='pick'){const n=beat.songs().length;if(p.right||p.left){a.song=M(a.song+(p.right?1:-1),n);store.set('beatSong',Math.min(a.song,SONGS.length-1));a.tt=0}if(p.up||p.down){a.diff=M(a.diff+(p.up?1:-1),3);store.set('beatDiff',a.diff);a.tt=0}if(p.fire)beat.load(a);return}
+  if(a.phase!=='play')return;const now=beat.now(a);for(let i=0;i<4;i++)a.glow[i]=Math.max(0,a.glow[i]-dt*6);
+  LANE.forEach((key,l)=>{if(!p[key])return;a.glow[l]=1;const n=a.notes.find(n=>!n.s&&n.l===l&&Math.abs(n.t-now)<.17);if(!n){a.combo=0;return}const e=Math.abs(n.t-now);n.s=1;a.hit++;a.combo++;a.top=Math.max(a.top,a.combo);a.perfect+=e<.075?1:0;a.score+=(e<.075?3:1)+(a.combo>=20?1:0);a.life=Math.min(20,a.life+.5);a.rate=e<.075?'Perfect!':'Good'});
+  for(const n of a.notes){if(n.t>now-.17)break;if(!n.s){n.s=2;a.combo=0;a.rate='Missed';if(a.diff>0){a.life-=DIFFS[a.diff].hurt;if(a.life<=0){beat.stop(a);return lose(a,'Lost the beat')}}}}
+  if(now>a.end){beat.stop(a);const r=a.hit/Math.max(1,a.notes.length),q=a.perfect/Math.max(1,a.notes.length);lose(a,'Grade '+(r>.97&&q>.7?'S':r>.9?'A':r>.75?'B':r>.55?'C':'D'))}},
+ now:a=>a.src?ac2.currentTime-a.t0-$('beatOff').value/1000:a.t-a.t0,
+ async load(a){a.phase='load';const s=beat.songs()[a.song];a.best='best.Beat Hat.'+s.n+'.'+DIFFS[a.diff].n;try{audio();const r=s.ready??=await(s.file?s.file():renderTune(s));if(A!==a)return;a.notes=chart(r.hits,a.diff);if(a.notes.length<8)throw Error('no clear beat');beat.begin(a,r.buffer)}catch(x){log('Song error:',x.message);toast('I couldn\'t make a game out of that song');if(A===a)a.phase='pick'}},
+ begin(a,buffer){Object.assign(a,{phase:'play',life:20,combo:0,top:0,hit:0,perfect:0,rate:'',score:0,t0:a.t+1.5,end:a.notes.at(-1).t+1.6});const c=buffer&&audio();if(c){a.src=c.createBufferSource();a.src.buffer=buffer;const g=c.createGain();g.gain.value=.8;a.src.connect(g).connect(c.destination);a.t0=c.currentTime+1.5;a.src.start(a.t0)}},
+ stop(a){try{a.src?.stop()}catch{}a.src=null},
+ draw(a,px){if(a.phase!=='play')return;const now=beat.now(a),v=DIFFS[a.diff].v;for(let l=0;l<4;l++){px(2,ROW[l],a.glow[l]>.2?1:5);if(a.glow[l]>.2)px(1,ROW[l],1)}
+  for(const n of a.notes){if(n.s||n.t<now-.17)continue;const x=2+(n.t-now)*v;if(x>GW)break;px(rd(x),ROW[n.l],LINK[n.l]);px(rd(x)+1,ROW[n.l],LINK[n.l])}
+  const bar=rd(a.life/20*30);for(let x=0;x<bar;x++)if(x%2===0||a.combo>=20)px(4+x,2,a.life<6?3:2)},
+ hud:a=>a.phase==='pick'?'Left and right: song.   Up and down: difficulty.':a.phase==='load'?'Getting the song ready…':`Combo ${a.combo}   ${a.rate}`};
+let ownSong=null;
+
+// ---------- More hat games ----------
+const ARROW={up:['..#..','.###.','#####','..#..','..#..'],down:['..#..','..#..','#####','.###.','..#..'],left:['..#..','.##..','#####','.##..','..#..'],right:['..#..','..##.','#####','..##.','..#..']},SPOT={left:1,up:10,down:20,right:29},NOTE={left:330,up:440,down:262,right:392};
+const copy={four:()=>true,
+ start(a){a.seq=[];copy.more(a)},more(a){a.seq.push(LANE[R(4)]);a.pos=0;a.wait=.9;a.show=true;a.lit=''},
+ step(a,dt,k,p){a.wait-=dt;if(a.show){const len=Math.max(.24,.6-a.seq.length*.025);if(a.wait>0)return;if(a.lit){a.lit='';a.wait=len*.35;if(++a.pos>=a.seq.length){a.show=false;a.pos=0;a.left=5}return}a.lit=a.seq[a.pos];a.fx=NOTE[a.lit];a.wait=len;return}
+  if(a.lit&&a.wait<=0)a.lit='';if((a.left-=dt)<0)return lose(a,'Too slow');for(const d of LANE)if(p[d]){a.lit=d;a.wait=.22;a.fx=NOTE[d];a.left=5;if(a.seq[a.pos]!==d)return lose(a,'Not quite!');if(++a.pos>=a.seq.length){a.score++;copy.more(a);a.lit=d;a.show=true;a.pos=-1;a.wait=.3}return}},
+ draw(a,px){for(const d in SPOT){const on=a.lit===d;ARROW[d].forEach((r,y)=>[...r].forEach((c,x)=>{if(on?true:c==='#'&&(x+y)%2===0)px(SPOT[d]+x+(on?0:0),y,on?(c==='#'?1:0):5)}))}},hud:a=>a.show?'Watch…':'Your turn!'};
+const draw2={sides:true,plain:true,
+ start(a){a.w=[0,0];draw2.next(a)},next(a){a.wait=1.6+Math.random()*3.2;a.go=0;a.won=0;a.gap=.5},
+ step(a,dt,k,p){if(a.won){if((a.gap-=dt)<0){if(Math.max(...a.w)>2)return lose(a,a.w[0]>2?'Left wins!':'Right wins!');draw2.next(a)}return}if(a.gap>0){a.gap-=dt;return}
+  const l=p.left,r=p.right;if(!a.go){a.wait-=dt;if(a.wait<0){a.go=1;a.at=a.t;a.fx=880}else if(l||r){draw2.point(a,l&&r?R(2):l?1:0,'Too early!')}return}if(l||r)draw2.point(a,l&&r?R(2):l?0:1,Math.max(1,rd((a.t-a.at)*1000))+' ms')},
+ point(a,s,n){a.w[s]++;a.won=s+1;a.gap=1.6;a.note=n},
+ draw(a,px){for(const s of[0,1]){const X=x=>s?35-x:x,lost=a.won&&a.won-1!==s;if(lost)for(let x=1;x<6;x++)px(X(x),4,3);else{for(let x=1;x<6;x++)px(X(x),1,2);for(let x=2;x<5;x++)px(X(x),0,2);for(let y=2;y<5;y++)px(X(3),y,1);if(a.go)for(let x=4;x<8;x++)px(X(x),2,1)}for(let i=0;i<a.w[s];i++)px(X(10+i*2),4,2)}if(a.go&&!a.won)for(const y of[0,1,2,4])for(const x of[17,18])px(x,y,3)},hud:a=>`Left ${a.w[0]}   Right ${a.w[1]}   First to 3`};
+const golf={
+ start(a){a.h=0;a.total=0;golf.hole(a)},
+ hole(a){a.h++;const s=a.h*13+R(99);a.g=20+R(12);a.wall=[];a.wet=[];if(a.h>1){const x=8+fl(rnd(s)*6);for(let i=0;i<1+fl(a.h/3);i++)a.wall.push(x+i)}if(a.h>3){const x=15+fl(rnd(s,2)*3);for(let i=0;i<2+fl(a.h/4);i++)if(x+i<a.g-1)a.wet.push(x+i)}Object.assign(a,{x:2,y:3,vx:0,vy:0,pow:0,up:1,rest:true,hits:0,from:2,dir:1})},
+ skip(a){a.note='Next hole';if(a.h>=9)return lose(a,'Round done');golf.hole(a)},
+ top:(a,x)=>a.wall.includes(x)?2:3,
+ step(a,dt,k,p){if(a.rest){if(p.left)a.dir=-1;if(p.right)a.dir=1;if(k.fire){a.pow+=dt*a.up*.9;if(a.pow>1){a.pow=1;a.up=-1}if(a.pow<0){a.pow=0;a.up=1}a.hold=true}else if(a.hold){a.hold=false;a.rest=false;a.hits++;a.from=a.x;const v=5+a.pow*20;a.vx=a.dir*v*.8;a.vy=-v*.75;a.pow=0;a.up=1;a.fx=300}return}
+  a.vy+=30*dt;const nx=a.x+a.vx*dt;if(nx<0||nx>35||a.y>golf.top(a,rd(nx))+.3){a.vx=-a.vx*.6}else a.x=nx;a.y+=a.vy*dt;const X=rd(a.x),top=golf.top(a,X);
+  if(X===a.g&&a.y>=2.6&&Math.abs(a.vx)<13){const pts=[0,5,3,2][a.hits]||1;a.score+=pts;a.fx=660;a.note=a.hits===1?'Hole in one!':`In the hole! +${pts}`;if(a.h>=9)return lose(a,'Round done');return golf.hole(a)}
+  if(a.y>=top){if(a.wet.includes(X)){a.note='Splash!';a.fx=120;Object.assign(a,{x:a.from,y:golf.top(a,rd(a.from)),vx:0,vy:0,rest:true});if(a.hits>7)golf.skip(a);return}a.y=top;if(a.vy>5)a.vy=-a.vy*.42;else{a.vy=0;a.vx-=Math.sign(a.vx)*Math.min(Math.abs(a.vx),dt*11);if(Math.abs(a.vx)<.3){a.vx=0;a.rest=true;if(a.hits>7)golf.skip(a)}}}},
+ draw(a,px){for(let x=0;x<GW;x++){if(x!==a.g)px(x,4,a.wet.includes(x)?7:2);if(a.wall.includes(x))px(x,3,5)}px(a.g+1,2,3);px(a.g+1,3,5);px(a.g+1,1,3);if(a.g<34)px(a.g+2,1,3);px(rd(a.x),Math.max(0,rd(a.y)),1);if(a.rest){px(Math.max(0,Math.min(35,rd(a.x)+a.dir)),Math.max(0,rd(a.y)-1),1);for(let i=0;i<rd(a.pow*20);i++)px(i,0,a.pow>.75?3:6)}},hud:a=>`Hole ${a.h} of 9   Hits ${a.hits}`};
+const fish={
+ start(a){a.y=1;a.f=[];a.next=0;a.left=60;a.hold=null;a.x=17},
+ step(a,dt,k){if((a.left-=dt)<=0)return lose(a,'Time!');const s=a.hold?a.hold.big?4:7:11;a.y=clampY(a.y+((k.down?1:0)-(k.up?1:0))*s*dt,1);a.x=Math.max(0,Math.min(35,a.x+((k.right?1:0)-(k.left?1:0))*9*dt));
+  if((a.next-=dt)<=0){const r=Math.random(),bad=r<.22+a.score*.002,big=!bad&&r>.8,d=Math.random()<.5?1:-1;a.f.push({x:d>0?-4:GW+1,y:big?3+R(2):1+R(4),v:d*(bad?9:big?5:6+Math.random()*5),bad,big});a.next=.55+Math.random()*.6}
+  for(const f of a.f){f.x+=f.v*dt;const w=f.big?4:f.bad?4:2;if(rd(f.y)===rd(a.y)&&a.x>f.x-.5&&a.x<f.x+w-.5){if(f.bad){if(a.hold)a.note='The shark took it!';a.hold=null;a.left-=2;f.x=-99;a.fx=110}else if(!a.hold){a.hold=f;f.x=-99;a.fx=520}}}a.f=a.f.filter(f=>f.x>-6&&f.x<GW+3);
+  if(a.hold&&a.y<.4){a.score+=a.hold.big?5:2;a.hold=null;a.fx=780}},
+ draw(a,px){const X=rd(a.x),Y=rd(a.y);for(let x=0;x<GW;x++)if((x+fl(a.t*2))%4<2)px(x,0,7);for(let i=-2;i<3;i++)px(X+i,0,5);for(let y=1;y<Y;y++)px(X,y,5);px(X,Y,1);if(a.hold){px(X+1,Y,6);if(a.hold.big)px(X-1,Y,6)}for(const f of a.f){const w=f.big?4:f.bad?4:2;for(let i=0;i<w;i++)px(rd(f.x)+i,f.y,f.bad?3:f.big?4:6);if(f.bad)px(rd(f.x)+1,f.y-1,3)}},hud:a=>`Time ${Math.ceil(a.left)}   ${a.hold?'Reel it up!':'Catch something'}`};
+const dash={ // two rows of road, ducking and jumping
+ start(a){a.y=0;a.vy=0;a.o=[];a.next=1.2;a.far=0},
+ step(a,dt,k,p){const v=Math.min(24,11+a.t*.2);a.duck=k.down&&a.y===0;if((p.fire||p.up)&&a.y===0){a.vy=13.5;a.fx=420}a.y=Math.max(0,a.y+a.vy*dt);a.vy=a.y>0?a.vy-(k.down?70:38)*dt:0;a.far+=v*dt;if(a.far>8){a.far-=8;a.score++}
+  if((a.next-=dt)<=0){const r=Math.random();a.o.push(r<.3&&a.t>8?{x:GW,k:'bird',w:2}:r<.45?{x:GW,k:'coin',w:1}:{x:GW,k:'rock',w:1+(a.t>15&&r>.75?1:0)});a.next=Math.max(.62,(15+Math.random()*9)/v)}
+  for(const o of a.o){o.x-=v*dt;if(o.x<5.6&&o.x+o.w>4.4&&!o.got){if(o.k==='coin'){if(a.y>1){o.got=true;a.score+=5;a.fx=880}}else if(o.k==='rock'?a.y<.8:(!a.duck&&a.y<1.6))return lose(a,'Bonk!')}}a.o=a.o.filter(o=>o.x>-3&&!o.got)},
+ draw(a,px){for(let x=0;x<GW;x++)if(M(x+fl(a.t*11),6)<5)px(x,4,5);const y=rd(a.y);if(a.duck){px(5,3,1);px(6,3,1)}else{px(5,3-y,1);px(5,2-y,1)}for(const o of a.o)for(let i=0;i<o.w;i++)px(rd(o.x)+i,o.k==='rock'?3:o.k==='bird'?2:1,o.k==='coin'?4:3)},hud:()=>'Jump rocks, duck birds'};
+ARCADE.push(['Beat Hat',beat,'A rhythm game. Notes slide left, and you hit the matching button as they reach the line. Use the shapes or the arrows.',{left:'□ Left',up:'△ Up',down:'✕ Down',right:'○ Right',fire:'Start'}]);
+ARCADE.push(['Copy Hat',copy,'Watch the arrows light up, then repeat them. One more each round.',{left:'Left',up:'Up',down:'Down',right:'Right'}],
+['Turbo Dash',dash,'Run forever. Jump the rocks, duck under birds and grab blinking coins in the air.',{down:'Duck',fire:'Jump'}],
+['Hat Golf',golf,'Nine holes. Hold to build power, let go to swing. Fewer hits means more points.',{left:'Aim left',right:'Aim right',fire:'Hold to swing'}],
+['Gone Fishing',fish,'Sixty seconds. Hook fish and reel them to the top, but keep away from red sharks.',{left:'Left',up:'Up',down:'Down',right:'Right'}],
+['Quick Draw',draw2,'Two players! Wait for the red mark, then press first. Left player uses the arrows or L1, right player uses the shapes or R1.',{left:'Left player',right:'Right player'}]);
+// New games go on the end so saved buttons keep pointing at the right one. The lists show Beat Hat first.
+const ORDER=ARCADE.map((_,i)=>i).sort((x,y)=>(ARCADE[y][1]===beat)-(ARCADE[x][1]===beat));
+
+// ---------- Running arcade games ----------
 let A=null,aId=0;const press={};
-const newArcade=i=>{const a={i,t:0,score:0,over:false,good:0};ARCADE[i][1].start(a);return a};
-function stepArcade(a,dt,k,p){if(a.over)return;a.t+=dt;ARCADE[a.i][1].step(a,dt,k,p)}
+const newArcade=i=>{const a={i,t:0,score:0,over:false,good:0,paused:false,tt:0};ARCADE[i][1].start(a);return a};
+function stepArcade(a,dt,k,p){if(a.over||a.paused)return;a.t+=dt;ARCADE[a.i][1].step(a,dt,k,p)}
 const plot=(a,px)=>ARCADE[a.i][1].draw(a,(x,y,c)=>{if(c&&x>=0&&y>=0&&x<GW&&y<GH)px(x,y,c)});
-function arcadeFrame(a){if(a.over&&M(a.t2,4)>1.2)return textFrame(a.msg.replace(/[^\w ]/g,'')+(ARCADE[a.i][1].plain?'':' '+a.score),'pixel').f;
+const slide=(txt,t)=>{const f=textFrame(txt,'pixel').f;return view(f,Math.max(0,t-.8))};
+function arcadeText(a){const g=ARCADE[a.i][1];if(a.paused)return'PAUSED';if(a.over)return M(a.t2||0,4)>1.2?a.msg.replace(/[^\w ]/g,'')+(g.plain?'':' '+a.score):'';return g.text?.(a)||''}
+function arcadeFrame(a){const tx=arcadeText(a);if(tx)return slide(tx,a.over?M(a.t2,4)-1.2:a.tt);
  const k=Math.max(1,Math.min(fl(W/GW),fl(H/GH))),ox=fl((W-GW*k)/2),oy=fl((H-GH*k)/2),f=mk(),hide=M(performance.now()/1000,1)>.7;plot(a,(x,y,c)=>{if(c===4&&hide)return;for(let i=0;i<k;i++)for(let j=0;j<k;j++)put(f,ox+x*k+i,oy+y*k+j)});return f}
-function arcadeView(a){const c=$('arc'),s=22,g=c.getContext('2d');c.width=GW*s;c.height=GH*s;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){g.fillStyle='#261b2b';g.fillRect(x*s+1,y*s+1,s-2,s-2)}plot(a,(x,y,v)=>{g.fillStyle=INK[v];g.fillRect(x*s+1,y*s+1,s-2,s-2)});if(a.over){g.fillStyle='#120c14aa';g.fillRect(0,0,c.width,c.height)}
- const d=ARCADE[a.i],b='best.'+d[0];if(a.over&&!a.saved){a.saved=true;store.set(b,Math.max(store.get(b,0),a.score));for(const n in held)held[n]=false}
- $('aHud').textContent=d[1].plain?(a.over?a.msg:d[1].hud(a)):a.over?`${a.msg}   Score ${a.score}   Best ${store.get(b,0)}`:`Score ${a.score}   ${d[1].hud(a)}`;$('aAgain').textContent=a.over?'Play again':'Restart'}
+function arcadeView(a){const c=$('arc'),s=22,g=c.getContext('2d'),dot=(x,y,v)=>{g.fillStyle=v;g.fillRect(x*s+1,y*s+1,s-2,s-2)};c.width=GW*s;c.height=GH*s;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)dot(x,y,'#261b2b');
+ const tx=!a.over&&!a.paused&&arcadeText(a);if(tx&&W===GW&&H===GH){const f=slide(tx,a.tt);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(at(f,x,y))dot(x,y,'#fff')}else plot(a,(x,y,v)=>dot(x,y,INK[v]));if(a.over||a.paused){g.fillStyle='#120c14aa';g.fillRect(0,0,c.width,c.height)}
+ const d=ARCADE[a.i],b=a.best||'best.'+d[0];if(a.over&&!a.saved){a.saved=true;store.set(b,Math.max(store.get(b,0),a.score));for(const n in held)held[n]=false}
+ $('aHud').textContent=a.paused?'Paused':d[1].plain?(a.over?a.msg:d[1].hud(a)):a.over?`${a.msg}   Score ${a.score}   Best ${store.get(b,0)}`:a.phase==='pick'?d[1].hud(a):`Score ${a.score}   ${d[1].hud(a)}`;$('aAgain').textContent=a.over?'Play again':'Restart';$('aPause').textContent=a.paused?'Carry on':'Pause'}
 let aRun=0;
-function openArcade(i){const id=++aRun;let last=performance.now(),left=0;if(!A)setFeed(()=>arcadeFrame(A),()=>{A=null;aRun++;$('arcBox').hidden=true;$('arcList').hidden=false});
- A=newArcade(i);const d=ARCADE[i];$('arcBox').hidden=false;$('arcList').hidden=true;$('aName').textContent=d[0];$('aHow').textContent=d[2];
+// Waits for the next picture. Falls back to a timer when another app is in front, so games keep going.
+const nextFrame=()=>new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;r(performance.now())}};requestAnimationFrame(f);sleep(50).then(f)});
+function closeArcade(){if(A){ARCADE[A.i][1].stop?.(A);if(A.paused)ac2?.resume()}}
+async function openArcade(i){closeArcade();const id=++aRun;let last=performance.now(),left=0;if(!A)setFeed(()=>arcadeFrame(A),()=>{closeArcade();A=null;aRun++;$('arcBox').hidden=true;$('arcList').hidden=false});
+ A=newArcade(i);const d=ARCADE[i],g=d[1];audio();$('arcBox').hidden=false;$('arcList').hidden=true;$('beatSet').hidden=g!==beat;$('aName').textContent=d[0];$('aHow').textContent=d[2];
  $('aPad').replaceChildren(...Object.entries(d[3]).map(([k,n])=>{const b=document.createElement('button');b.textContent=n;if(k==='fire')b.className='go fire';hold(b,k);return b}));$('aPad').style.gridTemplateColumns=`repeat(${Math.max(1,Object.keys(d[3]).filter(k=>k!=='fire').length)},1fr)`;
- for(const n in press)press[n]=false;document.activeElement?.blur();
- const run=t=>{if(!A||id!==aRun)return;requestAnimationFrame(run);const real=Math.min(.1,(t-last)/1000);last=t;if(tab!=='play')return;if(A.over)A.t2=(A.t2||0)+real;
-  left+=real*Math.max(.1,Math.min(3,speedNow()));for(let n=0;left>=1/90&&n<40;n++){left-=1/90;stepArcade(A,1/90,held,press);for(const k in press)press[k]=false}
-  if(A.note){toast(A.note);A.note=''}arcadeView(A)};requestAnimationFrame(run);buttons()}
-$('arcList').replaceChildren(...ARCADE.map((d,i)=>{const b=document.createElement('button'),t=document.createElement('small');t.textContent=d[2];b.append(d[0],t);b.onclick=()=>openArcade(i);return b}));
-$('aAgain').onclick=()=>openArcade(A.i);$('aBack').onclick=()=>stopFeed();
+ for(const n in press)press[n]=false;if(document.activeElement?.tagName==='BUTTON')document.activeElement.blur();buttons();let was=0;
+ while(A&&id===aRun){const t=await nextFrame();if(!A||id!==aRun)return;const real=Math.min(.1,(t-last)/1000);last=t;if(tab!=='play')continue;A.tt+=real;if(A.over)A.t2=(A.t2||0)+real;
+  left+=real*(g.real?1:Math.max(.1,Math.min(3,speedNow())));const wasOver=A.over;for(let n=0;left>=1/90&&n<40;n++){left-=1/90;stepArcade(A,1/90,held,press);for(const k in press)press[k]=false}
+  if(A.fx){blip(A.fx);A.fx=0}else if(A.score>was&&g!==beat)blip(700);was=A.score;if(A.over&&!wasOver){blip(150,.35,'sawtooth');rumble(260,.9)}
+  if(A.note){toast(A.note);A.note=''}arcadeView(A)}}
+$('arcList').replaceChildren(...ORDER.map(i=>{const d=ARCADE[i],b=document.createElement('button'),t=document.createElement('small');t.textContent=d[2];b.append(d[0],t);b.onclick=()=>{gameFromMenu=false;openArcade(i)};return b}));
+function pauseGame(){if(!A||A.over)return;A.paused=!A.paused;if(A.paused)ac2?.suspend();else ac2?.resume()}
+$('aAgain').onclick=()=>openArcade(A.i);$('aBack').onclick=()=>stopFeed();$('aPause').onclick=pauseGame;
+// Beat Hat's settings
+$('bDiff').append(...DIFFS.map((d,i)=>new Option(d.n,i)));function drawSongs(){$('bSong').replaceChildren(...beat.songs().map((s,i)=>new Option(s.n,i)));$('bSong').value=A?.song??store.get('beatSong',0);$('bDiff').value=A?.diff??store.get('beatDiff',0)}drawSongs();
+const repick=()=>{if(!A||ARCADE[A.i][1]!==beat)return;if(A.phase!=='pick')openArcade(A.i);A.song=+$('bSong').value;A.diff=+$('bDiff').value;A.tt=0;store.set('beatSong',Math.min(A.song,SONGS.length-1));store.set('beatDiff',A.diff)};$('bSong').onchange=$('bDiff').onchange=repick;
+$('bFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const raw=await f.arrayBuffer();const s={n:f.name.replace(/\.[^.]+$/,'').slice(0,40),file:async()=>{const buffer=await audio().decodeAudioData(raw.slice(0));if(buffer.duration>600)throw Error('longer than 10 minutes');return{buffer,hits:await findBeats(buffer)}}};ownSong=s;drawSongs();$('bSong').value=SONGS.length;repick();toast(`"${s.n}" is ready. Press Start.`)};
+for(const n of['beatOff','gSound','gRumble']){const e=$(n),k=e.type==='checkbox'?'checked':'value';e[k]=store.get(n,e[k]);e.onchange=()=>store.set(n,e[k])}
+
 
 // Mirror any window, such as a real game running next to this page.
 let mir={shape:'all',look:'auto'};
@@ -690,6 +818,7 @@ async function connect(all,known){
   await c.note.startNotifications();if(!c.note.hatBound){c.note.hatBound=true;c.note.addEventListener('characteristicvaluechanged',onNote)}
   ch=c;const w=wait('STYPE',3000);await cmd('STYPE');const type=await w,m=/(\d+)X(\d+)/.exec(type||'');
   log('Connected to',dev.name||'unnamed',type||'(no size reported)');
+  if(APP&&dev.id)store.set('lastHat',{id:dev.id,name:dev.name});
   $('status').textContent=`Connected to ${dev.name||'your hat'}`;
   if(m){const v=`${+m[2]}x${+m[1]}`;if([...$('size').options].some(o=>o.value===v)){if($('size').value!==v)resize(v)}else toast(`Your hat has a ${m[2]} × ${m[1]} screen, which this app can't draw on yet`)}
  }catch(x){log('Connect error:',x.name,x.message);$('status').textContent='No hat connected';
@@ -780,7 +909,15 @@ squint:['.##......','...###...','.....###.','...###...','.##......'],
 shades:['#########','.########','.#######.','..#####..'],
 note:['...#####.','...#...#.','...#...#.','.###.###.'],
 big:['..#####..','.#######.','.##.####.','.#######.','..#####..'],
-tiny:[_9,'...##....','...##....']};
+tiny:[_9,'...##....','...##....'],
+plus:['....#....','....#....','..#####..','....#....','....#....'],moon:['...###...','..##.....','..##.....','..##.....','...###...'],
+slit:['.#######.','####.####','####.####','####.####','.#######.'],diamond:['....#....','...###...','..#####..','...###...','....#....'],
+target:['..#####..','.#.....#.','.#..#..#.','.#.....#.','..#####..'],target2:['..#####..','.#..#..#.','.#.###.#.','.#..#..#.','..#####..'],
+ff:['.#..#....','..#..#...','...#..#..','..#..#...','.#..#....'],pause:['..##.##..','..##.##..','..##.##..','..##.##..','..##.##..'],
+puppy:['..#####..','.##..###.','.##.####.','.#######.','..#####..'],half:[_9,'#########','.###..##.','..#####..'],raise:['..#####..',_9,'..#####..','.###.###.','..#####..'],
+flame:['...#.....','..##.#...','.####.#..','.######..','..####...'],flame2:['....#....','..#.##...','..#####..','.######..','..####...'],zed:['.#####...','....#....','...#.....','..#......','.#####...'],
+bolt:['....##...','...##....','..#####..','....##...','...##....'],eq1:['.......#.','...#...#.','.#.#...#.','.#.#.#.#.','.#.#.#.#.'],eq2:['.#.......','.#...#...','.#.#.#...','.#.#.#.#.','.#.#.#.#.'],
+star3:['....#....','.#######.','..#####..','..##.##..','.#.....#.'],bow:['.##...##.','.###.###.','.#######.','.###.###.','.##...##.']};
 EYE.cash=['..#####..','.##.#....','..#####..','....#.##.','..#####..'];
 for(const[k,c]of[['ask','?'],['bang','!']])EYE[k]=[...SMALL[c]].map(r=>{const b=n=>(+r>>n)&1?'##':'..';return'..'+b(2)+b(1)+b(0)+'.'});
 const MOUTH={ // rows 2, 3, 4 of the half nearest the middle
@@ -794,6 +931,8 @@ zig:['..#...#..','.#.#.#.#.','#...#...#'],
 o:['......###','......#..','......###'],
 tongue:['..#######','......###','......###'],
 smirkL:[_9,_9,'..#######'],smirkR:['#........','.##......','...######'],
+bigsmile:['##.......','.###.....','...######'],kiss:['........#','.......#.','........#'],wave:['.##...##.','#..#.#..#','....#....'],grit:['.########','.#.#.#.#.','.########'],
+fang:['#########','..##.....','...#.....'],drool:['..#######','.....##..','.....##..'],dots:[_9,_9,'...#...#.'],pout:[_9,'.....####','....##...'],plain:[_9,'..#######',_9],
 none:[_9,_9,_9],
 t1:[_9,'...######','....#####'],
 t2:['...######','...#.....','....#####'],
@@ -809,8 +948,12 @@ const FACES=[
 ['Unimpressed','flat','flat'],['Side eye','flat','flat',{look:1}],['Suspicious','flat','zig',{right:'open'}],['Shy','tiny','cat',{blush:1}],
 ['Sleepy','curve','o',{still:1,ms:'t1'}],['Dizzy','swirl','zig',{swap:'swirl2',still:1}],['Knocked out','cross','tongue',{still:1}],['Confused','ask','zig',{right:'open'}],
 ['Alert','bang','o',{flash:1}],['Cool','shades','smirkL',{still:1,mr:'smirkR'}],['Rich','cash','grin',{still:1}],['Music','note','smile',{still:1,bob:1}],
-['Visor scan','','none',{scan:1}],['Loading','','none',{load:1}],['Glitch','open','smile',{glitch:1}],['Error','cross','flat',{glitch:1,still:1}]];
-const PLAIN=new Set(['ask','bang','cash','note']);
+['Visor scan','','none',{scan:1}],['Loading','','none',{load:1}],['Glitch','open','smile',{glitch:1}],['Error','cross','flat',{glitch:1,still:1}],
+['Big smile','happy','bigsmile'],['Kissy','curve','kiss',{blush:1}],['Puppy eyes','puppy','pout'],['Proud','curve','bigsmile'],['Party','star3','grin',{swap:'diamond',bob:1,still:1}],['Curious','open','o',{right:'raise'}],
+['Furious','flame','grit',{swap:'flame2',still:1}],['Bored','half','flat'],['Nervous','tiny','wave',{shake:1}],['Speechless','tiny','dots'],['Pouting','sad','pout'],['Disgusted','half','wave'],
+['Cat eyes','slit','fang'],['Vampire','angry','fang'],['Night','moon','cat',{still:1}],['Drooling','happy','drool',{mr:'plain'}],['Healer','plus','smile',{still:1}],['Fancy','diamond','smile'],['Speedy','ff','grin',{still:1,bob:1}],['Snoring','zed','o',{still:1,ms:'t1'}],
+['Targeting','target','flat',{swap:'target2',still:1}],['Charged','bolt','grin',{still:1}],['Paused','pause','flat',{still:1}],['Equaliser','eq1','none',{swap:'eq2',still:1}]];
+const PLAIN=new Set(['ask','bang','cash','note','ff','moon','zed','bolt','puppy']);
 // Blinks come at uneven times, and sometimes twice, so they look alive.
 const blinkAt=t=>{const k=fl(t/3.4),p=t-k*3.4,at=.3+rnd(k)*2.4;return(p>at&&p<at+.26)||(rnd(k,2)>.75&&p>at+.42&&p<at+.62)};
 // x: {shut: eyes closed now, look: let the eyes wander}. Gives a 36 x 5 grid.
@@ -830,17 +973,18 @@ function faceOf(d,t,talk,shape,x){const o=d[3]||{},g=faceGrid(d,t,talk,shape,x),
 const face=(i,t,talk,shape,x)=>faceOf(FACES[i],t,talk,shape,x);
 // ---------- Voice: all of this runs on the device, and only number patterns are saved, never sound ----------
 // Turns sound into one summary every 16 ms: loudness, pitch, and 12 numbers for the shape of the sound (MFCCs).
+function makeFFT(N){const re=new Float32Array(N),im=new Float32Array(N),c=Float32Array.from({length:N/2},(_,i)=>Math.cos(2*Math.PI*i/N)),d=Float32Array.from({length:N/2},(_,i)=>-Math.sin(2*Math.PI*i/N));
+ return{re,im,run(){for(let i=1,j=0;i<N;i++){let b=N>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let L=2;L<=N;L<<=1){const h=L>>1,q=N/L;for(let i=0;i<N;i+=L)for(let k=0;k<h;k++){const a=i+k,b=a+h,x=c[k*q],y=d[k*q],tr=re[b]*x-im[b]*y,ti=re[b]*y+im[b]*x;re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti}}}}}
 function voiceEngine(sr,onFrame){
- const hop=rd(sr*.016),win=hop*2,N=2**Math.ceil(Math.log2(win)),dec=Math.max(1,rd(sr/8000)),BANDS=24,re=new Float32Array(N),im=new Float32Array(N),buf=new Float32Array(win);let fill=0;
+ const hop=rd(sr*.016),win=hop*2,N=2**Math.ceil(Math.log2(win)),dec=Math.max(1,rd(sr/8000)),BANDS=24,F=makeFFT(N),re=F.re,im=F.im,buf=new Float32Array(win);let fill=0;
  const hann=Float32Array.from({length:win},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(win-1))),mel=f=>1127*Math.log(1+f/700),inv=m=>700*(Math.exp(m/1127)-1),lo=mel(120),hi=mel(Math.min(6800,sr*.46));
  const edge=Array.from({length:BANDS+2},(_,i)=>inv(lo+(hi-lo)*i/(BANDS+1))*N/sr),dct=Array.from({length:12},(_,k)=>Float32Array.from({length:BANDS},(_,b)=>Math.cos(Math.PI*(k+1)*(b+.5)/BANDS)*(1+4*Math.sin(Math.PI*(k+1)/16))/BANDS));
- function fft(){for(let i=1,j=0;i<N;i++){let b=N>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
-  for(let L=2;L<=N;L<<=1){const a=-2*Math.PI/L,cr=Math.cos(a),ci=Math.sin(a);for(let i=0;i<N;i+=L){let wr=1,wi=0;for(let k=0;k<L/2;k++){const p=i+k,q=p+L/2,tr=re[q]*wr-im[q]*wi,ti=re[q]*wi+im[q]*wr;re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const t=wr*cr-wi*ci;wi=wr*ci+wi*cr;wr=t}}}}
  function pitch(){const n=fl(win/dec),x=new Float32Array(n);let e=0;for(let i=0;i<n;i++){let s=0;for(let k=0;k<dec;k++)s+=buf[i*dec+k];x[i]=s/dec;e+=x[i]*x[i]}const r=sr/dec;let best=0,at=0;
   for(let L=fl(r/420);L<=Math.min(n*.7,r/75);L++){let s=0,a=0,b=0;for(let i=0;i<n-L;i++){s+=x[i]*x[i+L];a+=x[i]*x[i];b+=x[i+L]*x[i+L]}const v=s/Math.sqrt(a*b+1e-12);if(v>best+.02){best=v;at=L}}return best>.55?r/at:0}
- function frame(){let e=0;for(const v of buf)e+=v*v;const db=10*Math.log10(e/win+1e-10);re.fill(0);im.fill(0);for(let i=0;i<win;i++)re[i]=(buf[i]-.97*(i?buf[i-1]:0))*hann[i];fft();
+ function frame(){let e=0;for(const v of buf)e+=v*v;const db=10*Math.log10(e/win+1e-10);re.fill(0);im.fill(0);for(let i=0;i<win;i++)re[i]=(buf[i]-.97*(i?buf[i-1]:0))*hann[i];F.run();
   const m=new Float32Array(BANDS);for(let b=0;b<BANDS;b++){const a=edge[b],c=edge[b+1],d=edge[b+2];let s=0;for(let k=Math.ceil(a);k<=d&&k<N/2;k++)s+=(re[k]*re[k]+im[k]*im[k])*(k<c?(k-a)/(c-a):(d-k)/(d-c));m[b]=Math.log(s+1e-7)}
-  const c=dct.map(w=>{let s=0;for(let b=0;b<BANDS;b++)s+=w[b]*m[b];return s});onFrame({db,c,pitch:db>-65?pitch():0})}
+  const c=dct.map(w=>{let s=0;for(let b=0;b<BANDS;b++)s+=w[b]*m[b];return s});onFrame({db,c,m,pitch:db>-65?pitch():0})}
  return{push(x){for(let i=0;i<x.length;){const n=Math.min(win-fill,x.length-i);buf.set(x.subarray(i,i+n),fill);fill+=n;i+=n;if(fill===win){frame();buf.copyWithin(0,hop);fill=win-hop}}}}}
 
 // Word matching. Each command keeps three examples, and a new sound is stretched to line up with each of them.
@@ -861,7 +1005,7 @@ const V={db:-90,floor:-60,peak:0,open:0,vowel:'',on:0,off:99,talking:false,utter
 const sensDb=()=>(+$('sens').value-12)*.5;
 const gateDb=()=>{const far=$('others').checked&&prof;return Math.max(V.floor+6,prof?prof.floor+(prof.talk-prof.floor)*(far?.6:.4):V.floor+10)-sensDb()};
 const loudDb=()=>Math.max(gateDb()+8,prof?prof.loud-sensDb():gateDb()+22);
-function hearFrame(f){const now=performance.now();V.db=f.db;V.collect?.push(f);
+function hearFrame(f){const now=performance.now();V.db=f.db;V.collect?.push(f);if(wantViz)hearBands(f.m);
  V.floor=f.db<V.floor?V.floor+(f.db-V.floor)*.15:V.floor+(V.talking?.004:.03);
  const g=gateDb(),L=loudDb(),loud=f.db>g;
  if(loud&&f.pitch&&prof?.pitch){const ok=f.pitch>prof.pitch[0]*.8&&f.pitch<prof.pitch[1]*1.3;V.own+=((ok?1:0)-V.own)*.12}
@@ -880,15 +1024,16 @@ function heardWord(fr,long){const secs=fr.length*.016;if(secs<.16)return;
  const r=bestWord(wordShape(fr),list,+$('vEase').value);
  if(!r.hit){if(awake)$('vHeard').textContent=r.near?`Heard something. Closest was "${r.near.n}", but not close enough.`:'';return}
  $('vHeard').textContent=`Heard "${r.hit.n}".`;if(r.hit.a!=='listen'){V.listenTill=0;toast(`Heard "${r.hit.n}"`)}act(r.hit.a)}
-async function micOn(){if(mic)return true;try{
-  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:false}});let ac,src;
+async function micOn(raw=false){if(mic){if(!raw||mic.raw)return true;micStop()}try{
+  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:!raw,autoGainControl:false}});let ac,src;
   try{ac=new AudioContext({sampleRate:16000});src=ac.createMediaStreamSource(s)}catch{ac?.close();ac=new AudioContext();src=ac.createMediaStreamSource(s)}
   await ac.resume();const en=voiceEngine(ac.sampleRate,hearFrame);let node;
   try{const u=URL.createObjectURL(new Blob(["registerProcessor('ear',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(512);this.n=0}process(i){const c=i[0][0];if(c){this.b.set(c,this.n);this.n+=c.length;if(this.n>=512){this.port.postMessage(this.b.slice());this.n=0}}return true}})"],{type:'text/javascript'}));await ac.audioWorklet.addModule(u);node=new AudioWorkletNode(ac,'ear');node.port.onmessage=e=>en.push(e.data)}
   catch{node=ac.createScriptProcessor(1024,1,1);node.onaudioprocess=e=>en.push(e.inputBuffer.getChannelData(0).slice())}
-  src.connect(node);node.connect(ac.destination);mic={s,ac,node};V.quietAt=0;V.floor=prof?prof.floor:-60;s.getTracks()[0].onended=()=>{mic=null;wantMouth=wantCmd=false;voiceButtons();toast('The microphone was turned off')};voiceButtons();return true}
+  src.connect(node);node.connect(ac.destination);mic={s,ac,node,raw};V.quietAt=0;V.floor=prof?prof.floor:-60;s.getTracks()[0].onended=()=>{mic=null;wantMouth=wantCmd=false;voiceButtons();toast('The microphone was turned off')};voiceButtons();return true}
  catch(x){log('Mic error:',x.name,x.message);toast('I couldn\'t use the microphone. Check that it\'s allowed for this app.');return false}}
-function micIdle(){if(mic&&!wantMouth&&!wantCmd&&!V.collect&&!V.heard){mic.s.getTracks().forEach(t=>{t.onended=null;t.stop()});mic.ac.close();mic=null;V.open=V.peak=0;V.talking=false}voiceButtons()}
+function micStop(){mic.s.getTracks().forEach(t=>{t.onended=null;t.stop()});mic.ac.close();mic=null;V.open=V.peak=0;V.talking=false}
+function micIdle(){if(mic&&!wantMouth&&!wantCmd&&!wantViz&&!V.collect&&!V.heard)micStop();voiceButtons()}
 function voiceButtons(){$('fMic').setAttribute('aria-pressed',wantMouth);$('vCmd').setAttribute('aria-pressed',wantCmd);$('fChat').setAttribute('aria-pressed',chat);
  $('tuneState').textContent=prof?`Tuned to your voice${prof.pitch?` (about ${rd((prof.pitch[0]+prof.pitch[1])/2)} Hz)`:''}.`:'Not tuned yet, so it\'s guessing how loud you are.';$('others').disabled=!prof?.pitch;$('tuneForget').hidden=!prof}
 $('fMic').onclick=async()=>{wantMouth=!wantMouth;if(wantMouth){chat=false;if(!await micOn())wantMouth=false;else if(fNow===null)pickFace(0)}micIdle()};
@@ -920,7 +1065,7 @@ let cmds=store.get('cmds',[]),recId=null;
 const saveCmds=()=>{if(!store.set('cmds',cmds))toast('This device has no room to save that')};
 const actLabel=a=>{for(const[,l]of actions())for(const[v,n]of l)if(v===a)return n;return a.startsWith('text:')?'Message':'Command'};
 // Builds the menu of things a button or a word can do.
-function actionMenu(value,skip=[]){const sel=document.createElement('select');for(const[g,list]of actions()){const l=list.filter(x=>!skip.includes(x[0]));if(!l.length)continue;const o=document.createElement('optgroup');o.label=g;for(const[v,n]of l)o.append(new Option(n,v));sel.append(o)}
+function actionMenu(value,skip=[],keep=()=>true){const sel=document.createElement('select');for(const[g,list]of actions()){if(!keep(g))continue;const l=list.filter(x=>!skip.includes(x[0]));if(!l.length)continue;const o=document.createElement('optgroup');o.label=g;for(const[v,n]of l)o.append(new Option(n,v));sel.append(o)}
  sel.value=value.startsWith('text:')?'text:':value;if(sel.selectedIndex<0){sel.prepend(new Option('(deleted)',value));sel.value=value}return sel}
 function drawCmds(){$('cmdNone').hidden=cmds.length>0;$('cmdList').replaceChildren(...cmds.map(c=>{const row=document.createElement('div'),name=document.createElement('input'),sel=actionMenu(c.a,['mouth']),rec=document.createElement('button'),del=document.createElement('button');row.className='cmd';
   name.type='text';name.maxLength=30;name.value=c.n;name.placeholder='What you\'ll say';name.setAttribute('aria-label','What you\'ll say');name.oninput=()=>{c.n=name.value;saveCmds()};sel.setAttribute('aria-label','What it does');sel.onchange=()=>{c.a=sel.value;saveCmds();drawCmds()};
@@ -945,7 +1090,7 @@ for(const n of['sens','others','react','vMode','vEase']){const e=$(n),k=e.type==
 
 // ---------- Choosing and showing faces ----------
 let fNow=null,mood=0,swapAt=-1e9,cat=store.get('cat','all'),favs=store.get('favs',[]);
-const BUILT=FACES.length,KINDS={happy:[0,12],moody:[12,24],extra:[24,32],robot:[32,36]};
+const BUILT=FACES.length,KINDS={happy:[0,12,36,42],moody:[12,24,42,48],extra:[24,32,48,56],robot:[32,36,56,60]};
 for(const f of store.get('myfaces',[]))FACES.push(f);
 // Built-in faces are known by number, and your own by an id, so deleting one never shifts the others.
 const fKey=i=>FACES[i]?.[4]||i,fIdx=k=>String(k)[0]==='c'?FACES.findIndex(f=>f[4]===k):+k,isFav=i=>favs.includes(fKey(i));
@@ -959,8 +1104,8 @@ function liveFace(t){const n=performance.now();if($('fShuffle').checked&&t-mood>
 function pickFace(i){if(!FACES[i])return toast('That face was deleted');store.set('face',fKey(i));if(i!==fNow)swapAt=performance.now();const first=fNow===null;fNow=i;
  if(first)setFeed(liveFace,()=>{fNow=null;mood=0;markFaces()});mood=clk;markFaces()}
 const faceTiles=[];
-function drawFaces(){faceTiles.length=0;const keys=favIdx().length?favIdx():FACES.map((_,i)=>i),list=FACES.map((d,i)=>i).filter(i=>cat==='all'||(cat==='fav'?isFav(i):cat==='mine'?i>=BUILT:i>=KINDS[cat][0]&&i<KINDS[cat][1]));
- $('faceList').replaceChildren(...list.map(i=>{const b=document.createElement('button'),c=document.createElement('canvas'),k=keys.indexOf(i);c.className='th';b.append(c,(isFav(i)?'★ ':'')+FACES[i][0]+(k>=0&&k<10?`  (${(k+1)%10})`:''));b.onclick=()=>pickFace(i);faceTiles.push({b,c,i,run:(s,t)=>face(i,t)});return b}));
+function drawFaces(){faceTiles.length=0;const keys=favIdx().length?favIdx():FACES.map((_,i)=>i),list=FACES.map((d,i)=>i).filter(i=>cat==='all'||(cat==='fav'?isFav(i):cat==='mine'?i>=BUILT:KINDS[cat].some((a,k,q)=>k%2===0&&i>=a&&i<q[k+1])));
+ $('faceList').replaceChildren(...list.map(i=>{const b=document.createElement('button'),c=document.createElement('canvas'),k=keys.indexOf(i);c.className='th';b.append(c,(isFav(i)?'★ ':'')+FACES[i][0]+(k>=0&&k<10?`  (${(k+1)%10})`:''));b.onclick=()=>{showTok++;pickFace(i)};faceTiles.push({b,c,i,run:(s,t)=>face(i,t)});return b}));
  $('faceNone').hidden=list.length>0;$('faceNone').textContent=cat==='fav'?'No favourites yet. Pick a face, then press Favourite.':'You haven\'t made any faces yet. Open Make a face.';
  document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));markFaces()}
 function markFaces(){faceTiles.forEach(o=>o.b.setAttribute('aria-pressed',o.i===fNow));const no=fNow===null;for(const n of['fKeep','fEdit','fFav'])$(n).disabled=no;$('fFav').textContent=!no&&isFav(fNow)?'★ Favourite':'☆ Favourite';$('fFav').setAttribute('aria-pressed',!no&&isFav(fNow))}
@@ -976,8 +1121,8 @@ document.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>faceView(b.datas
 // ---------- Make a face ----------
 // One 36 x 5 grid. The outer nine columns on each side are the eyes, and the middle's lower three rows are the mouth.
 let draft=null,dPen=null;const EXTRAS=[['blinks','Blinks',true],['blush','Blush'],['tears','Tears'],['bob','Bounces'],['shake','Shakes'],['glitch','Glitches'],['look','Shifty eyes']];
-$('mkEyes').append(new Option('Eyes…',''),...Object.keys({open:1,happy:1,angry:1,sad:1,flat:1,curve:1,wide:1,big:1,tiny:1,squint:1,heart:1,star:1,cross:1,swirl:1,shades:1,note:1,cash:1,ask:1,bang:1}).map(k=>new Option({open:'Normal',happy:'Happy',angry:'Angry',sad:'Sad',flat:'Flat',curve:'Closed',wide:'Wide',big:'Big',tiny:'Tiny',squint:'Squint',heart:'Hearts',star:'Stars',cross:'Crosses',swirl:'Swirls',shades:'Shades',note:'Music',cash:'Money',ask:'Question',bang:'Alert'}[k],k)));
-$('mkMouth').append(new Option('Mouth…',''),...[['smile','Smile'],['cat','Cat'],['grin','Grin'],['laugh','Laugh'],['flat','Flat'],['frown','Frown'],['zig','Zigzag'],['o','Round'],['tongue','Tongue'],['none','None']].map(([k,n])=>new Option(n,k)));
+$('mkEyes').append(new Option('Eyes…',''),...Object.keys({open:1,happy:1,angry:1,sad:1,flat:1,curve:1,wide:1,big:1,tiny:1,puppy:1,half:1,slit:1,squint:1,heart:1,star:1,star3:1,diamond:1,plus:1,moon:1,flame:1,bolt:1,bow:1,target:1,ff:1,pause:1,zed:1,cross:1,swirl:1,shades:1,note:1,cash:1,ask:1,bang:1}).map(k=>new Option({open:'Normal',happy:'Happy',angry:'Angry',sad:'Sad',flat:'Flat',curve:'Closed',wide:'Wide',big:'Big',tiny:'Tiny',squint:'Squint',heart:'Hearts',star:'Stars',cross:'Crosses',swirl:'Swirls',shades:'Shades',note:'Music',puppy:'Puppy',half:'Half closed',slit:'Cat',star3:'Big stars',diamond:'Diamonds',plus:'Pluses',moon:'Moons',flame:'Flames',bolt:'Lightning',bow:'Bows',target:'Targets',ff:'Fast forward',pause:'Pause',zed:'Zs',cash:'Money',ask:'Question',bang:'Alert'}[k],k)));
+$('mkMouth').append(new Option('Mouth…',''),...[['smile','Smile'],['cat','Cat'],['grin','Grin'],['laugh','Laugh'],['flat','Flat'],['frown','Frown'],['zig','Zigzag'],['o','Round'],['tongue','Tongue'],['bigsmile','Big smile'],['fang','Fang'],['wave','Wobbly'],['grit','Gritted'],['kiss','Kiss'],['pout','Pout'],['dots','Dots'],['none','None']].map(([k,n])=>new Option(n,k)));
 $('mkExtra').append(...EXTRAS.map(([k,n])=>{const l=document.createElement('label'),c=document.createElement('input');l.className='check';c.type='checkbox';c.id='mk-'+k;c.onchange=()=>{if(draft)readExtras()};l.append(c,n);return l}));
 const rawOf=d=>{const w=W,h=H;const g=faceGrid(d,0,0,'',{});return g.map(r=>r.map(v=>v?'#':'.').join(''))};
 function readExtras(){const o=draft[3];for(const[k]of EXTRAS){delete o[k];if(k==='blinks'){o.still=!$('mk-blinks').checked}else if($('mk-'+k).checked)o[k]=1}}
@@ -997,7 +1142,6 @@ $('mkSave').onclick=()=>{draft[0]=$('mkName').value.trim()||'My face '+(FACES.le
 $('mkDel').onclick=()=>{if(!$('mkDel').dataset.sure){$('mkDel').dataset.sure=1;$('mkDel').textContent='Tap again to delete';return}const k=draft[4],i=fIdx(k);if(i>=BUILT)FACES.splice(i,1);favs=favs.filter(x=>x!==k);store.set('favs',favs);store.set('face',0);saveMine();stopFeed();openDraft()};
 function drawMine(){delete $('mkDel').dataset.sure;$('mkDel').textContent='Delete this face';$('mkMine').replaceChildren(new Option('New face','new'),...FACES.slice(BUILT).map(f=>new Option('Edit: '+f[0],f[4])));$('mkMine').value=draft&&fIdx(draft[4])>=0?draft[4]:'new'}
 $('mkMine').onchange=()=>{const v=$('mkMine').value;openDraft(v==='new'?undefined:fIdx(v))};
-drawFaces();faceView('pick');
 
 // ---------- Controller: any button can run any action ----------
 const PADNAMES=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','Up','Down','Left','Right','Home'];
@@ -1015,13 +1159,14 @@ function actions(){return[
  ['Faces',[...FACES.map((f,i)=>['face:'+fKey(i),f[0]]),['faceNext','Next face'],['facePrev','Previous face'],['faceRandom','Random face'],['mouth','Move the mouth while held'],['chat','Pretend to talk on or off'],['mic','Voice mouth on or off'],['listen','Listen for a command'],['vcmd','Voice commands on or off']]],
  ['Message',[['text:','Show a message…']]],
  ['Gallery',GAL.map((g,i)=>['gal:'+i,g[0]])],['My drawings',mine().map(d=>['mine:'+d.id,d.name])],
- ['Hat',[['play','Play or stop'],['on','Screen on'],['off','Screen off'],...(APP?[['pocket','Black out the phone, or bring it back']]:[]),['bright','Brighter'],['dim','Dimmer'],['faster','Faster'],['slower','Slower'],['normal','Normal speed']]],
+ ['Live',LIVE],['Shows',shows.map(x=>['show:'+x.id,x.n])],['Hat',[['play','Play or stop'],['menu','Open the hat menu'],['on','Screen on'],['off','Screen off'],...(APP?[['pocket','Black out the phone, or bring it back']]:[]),['bright','Brighter'],['dim','Dimmer'],['faster','Faster'],['slower','Slower'],['normal','Normal speed']]],
  ['Styles',[['rand','Surprise me'],['clear','Clear styles']]],['Movements',MOVES.map((m,i)=>['mv:'+i,m[0]])],['Effects on or off',EFFECTS.map((e,i)=>['fx:'+i,e[0]])],
- ['Games',ARCADE.map((g,i)=>['game:'+i,g[0]])]]}
-const isShow=a=>/^(face|text|gal|mine)/.test(a);
-function show(fn,id){setFeed(fn,()=>{shown2=null});shown2=id}
+ ['Games',ORDER.map(i=>['game:'+i,ARCADE[i][0]])]]}
+const isShow=a=>/^(face|text|gal|mine|clock|timer|viz)/.test(a);
+function show(fn,id,stop){setFeed(fn,()=>{shown2=null;stop?.()});shown2=id}
 function where(){const s={strip,playing};const id=fNow!==null?'face:'+fKey(fNow):shown2;return()=>{if(id)act(id);else{stopFeed();strip=s.strip;playing=s.playing;buttons()}}}
-function act(a){const[k,...r]=a.split(':'),v=r.join(':'),n=+v;
+function act(a,inShow){const[k,...r]=a.split(':'),v=r.join(':'),n=+v;if(!inShow&&(isShow(a)||/^(game|menu)/.test(a)))showTok++;
+ if(k==='menu')return hatMenu();if(k==='show')return void playShow(n);if(k==='clock'||k==='timer'||k==='viz'){const p=liveLook(a,k,v);if(k==='viz')return p}
  if(k==='face')pickFace(fIdx(v));
  else if(k==='listen')return listen();else if(k==='vcmd')return $('vCmd').click();
  else if(k==='faceNext')stepFace(1);else if(k==='facePrev')stepFace(-1);else if(k==='faceRandom')pickFace(anyFace());
@@ -1039,10 +1184,21 @@ function act(a){const[k,...r]=a.split(':'),v=r.join(':'),n=+v;
  else if(k==='play'){if(animating)animating=false;else if(linked()&&!busy&&appRun())animate();return}
  if(linked()&&!busy&&appRun())animate()}
 const GAMEKEY={Up:'up',Down:'down',Left:'left',Right:'right','L stick up':'up','L stick down':'down','L stick left':'left','L stick right':'right',A:'fire',X:'fire',RT:'fire'};
+const FOUR={Y:'up',X:'left',B:'right',A:'down'},SIDE={LB:'left',LT:'left',Up:'left',Down:'left',Left:'left',Right:'left',RB:'right',RT:'right',A:'right',B:'right',X:'right',Y:'right'},heldAs=new Map();
+function gameKey(name){const g=A&&ARCADE[A.i][1];if(g?.sides)return SIDE[name];if(g?.four?.(A)&&FOUR[name])return FOUR[name];return GAMEKEY[name]}
+const leaveGame=()=>{if(gameFromMenu)hatMenu(0,menuBack);else stopFeed()};
 function padInput(name,on){if(on===down.has(name))return;on?down.add(name):down.delete(name);
  if(on)$('padLast').textContent='Last pressed: '+label(name);
  if(learn!==null){if(on){const i=learn;learn=null;if(i<0){if(!binds.some(b=>b.k===name))binds.unshift({k:name,a:'face:0',h:false});else toast(label(name)+' is already in the list')}saveBinds()}return}
- const g=GAMEKEY[name];if(g&&(gameOn()||!on))held[g]=on;if(gameOn()&&g){if(on)press[g]=true;return}
+ // Options (Start) does its job on a short press, and opens the hat menu when held.
+ if(name==='Start'){if(on){const mine=startHold={used:false};sleep(650).then(()=>{if(startHold===mine&&down.has('Start')){mine.used=true;rumble(60,.5);if(!HM)hatMenu()}})}else{const h=startHold;startHold=null;if(h&&!h.used)pressed(name,true)}return}
+ pressed(name,on)}
+let startHold=null;
+function pressed(name,on){
+ if(!on&&heldAs.has(name)){held[heldAs.get(name)]=false;heldAs.delete(name)}
+ if(HM){if(on&&HMKEY[name]){if(HMKEY[name]==='close')closeMenu();else hmKey(HMKEY[name])}return}
+ if(gameOn()){if(!on)return;if(A){if(name==='Start')return pauseGame();if(name==='Select')return leaveGame();if(A.over||A.paused){if(name==='B')return leaveGame();if(A.over&&(name==='A'||name==='X')&&(A.t2||0)>.5)return void openArcade(A.i);return}}
+  const g=gameKey(name);if(g){held[g]=press[g]=true;heldAs.set(name,g);return}if(A)return}
  const b=binds.find(b=>b.k===name);if(!b)return;
  if(b.a==='mouth'){mouthHeld=on;if(on&&fNow===null)act('face:0');return}
  if(on){if(b.h&&isShow(b.a))undoHold.set(name,where());act(b.a)}else if(undoHold.has(name)){const u=undoHold.get(name);undoHold.delete(name);u()}}
@@ -1067,13 +1223,63 @@ async function poll(){if(polling||APP)return;polling=true;let names=new Set();wh
   if(p.mapping==='standard')[['L stick',0],['R stick',2]].forEach(([s,i])=>{const x=p.axes[i]||0,y=p.axes[i+1]||0;if(x<-.6)now.add(s+' left');if(x>.6)now.add(s+' right');if(y<-.6)now.add(s+' up');if(y>.6)now.add(s+' down')})}
   for(const n of now)if(!names.has(n))padInput(n,true);for(const n of names)if(!now.has(n))padInput(n,false);names=now;padShow();await sleep(16)}
  for(const n of names)padInput(n,false);padName='';polling=false;padShow()}
-function padShow(){whichPad();$('padGame').textContent=`While a game is open, the arrows and left stick move, and ${label('A')}, ${label('X')} or ${label('RT')} is the main action.`;const t=padName?'Connected: '+padName.replace(/\s*\(.*/,''):'No controller yet. Pair it in your '+(APP?'phone':'computer')+'\'s Bluetooth settings, then press any button on it.';if($('padState').textContent!==t)$('padState').textContent=t}
+function padShow(){whichPad();$('padGame').textContent=`While a game is open, the arrows and left stick move, and ${label('A')}, ${label('X')} or ${label('RT')} is the main action. ${label('Start')} pauses and ${label('Select')} leaves. Rhythm and memory games use the arrows or ${label('Y')}, ${label('X')}, ${label('B')}, ${label('A')}.`;const t=padName?'Connected: '+padName.replace(/\s*\(.*/,''):'No controller yet. Pair it in your '+(APP?'phone':'computer')+'\'s Bluetooth settings, then press any button on it.';if($('padState').textContent!==t)$('padState').textContent=t}
 if(navigator.getGamepads&&!APP){addEventListener('gamepadconnected',poll);poll()}
 window.hatPad=(name,bg)=>{padName=name;$('padBgState').textContent=bg?'It\'s on. Black out also covers other apps now, and is in the notification.':'It\'s off, so the controller and Black out only work inside this app.';padShow()};
 $('swallow').checked=store.get('swallow',true);$('swallow').onchange=()=>{store.set('swallow',$('swallow').checked);tellApp()};
 $('padApp').hidden=!APP;$('padPc').hidden=APP;$('padBg').onclick=()=>hatApp.padSettings();$('padPocket').onclick=()=>hatApp.pocket();
-drawBinds();padShow();tellApp();
+padShow();tellApp();
 
+// ---------- A menu on the hat itself, for when the phone is out of reach ----------
+let HM=null,gameFromMenu=false;
+const TOP=[['GAMES',()=>ORDER.map(i=>[ARCADE[i][0],'game:'+i])],['FACES',()=>ring().map(i=>[FACES[i][0],'face:'+fKey(i),i])],['SHOWS',()=>shows.map(s=>[s.n,'show:'+s.id])],['LIVE',()=>LIVE.map(([a,n])=>[n,a])],['GALLERY',()=>[...GAL.map((g,i)=>[g[0],'gal:'+i]),...mine().map(d=>[d.name,'mine:'+d.id])]],['STYLES',()=>[['SURPRISE ME','rand'],['CLEAR','clear'],...EFFECTS.map((e,i)=>[e[0],'fx:'+i])]],['SETTINGS',()=>[['BRIGHTER','bright'],['DIMMER','dim'],['FASTER','faster'],['SLOWER','slower'],['NORMAL SPEED','normal'],['VOICE MOUTH','mic'],['VOICE COMMANDS','vcmd'],...(APP?[['BLACK OUT','pocket']]:[])]]];
+const hmList=()=>HM.sub===null?TOP.map(t=>[t[0]]):HM.items;
+let menuBack=null;
+function hatMenu(sub=null,prior=null){if(HM)return closeMenu();const back=prior||where();showTok++;HM={sub:null,face:fNow,i:store.get('hm',0)%TOP.length,back,at:performance.now()};if(A||G)stopFeed();if(sub!==null)hmEnter(sub);
+ setFeed(()=>{const l=hmList(),x=l[HM.i];return x[2]!==undefined?face(x[2],(performance.now()-HM.at)/1000):slide(x[0],(performance.now()-HM.at)/1000)},()=>{HM=null;$('hmNow').textContent=''});hmShow();if(linked()&&!busy)animate()}
+function hmShow(){HM.at=performance.now();const l=hmList();$('hmNow').textContent=`Hat menu: ${l[HM.i][0]} (${HM.i+1} of ${l.length})`}
+function hmEnter(i){const items=TOP[i][1]();if(!items.length)return toast('Nothing in there yet');HM.sub=i;HM.items=items;store.set('hm',i);const cur=items.findIndex(x=>x[2]===HM.face);HM.i=Math.max(0,cur)}
+function closeMenu(){const b=HM?.back;HM=null;b?.()}
+function hmKey(k){const l=hmList();if(k==='left'||k==='right'){HM.i=M(HM.i+(k==='right'?1:-1),l.length);hmShow();blip(500,.04)}
+ else if(k==='up'||k==='down'){HM.i=M(HM.i+(k==='down'?5:-5),l.length);hmShow();blip(420,.04)}
+ else if(k==='back'){if(HM.sub===null)closeMenu();else{HM.i=HM.sub;HM.sub=null;hmShow()}}
+ else if(k==='ok'){blip(760);rumble(40,.4);if(HM.sub===null){hmEnter(HM.i);hmShow();return}const a=l[HM.i][1];if(/^(bright|dim|faster|slower|normal|mic|vcmd|fx|rand|clear|pocket)/.test(a)){act(a);$('hmNow').textContent+=' ✓';return}const g=a.startsWith('game:');if(g)menuBack=HM.back;HM=null;act(a);if(g)gameFromMenu=true}}
+const HMKEY={Up:'up',Down:'down',Left:'left',Right:'right','L stick up':'up','L stick down':'down','L stick left':'left','L stick right':'right',LB:'left',RB:'right',A:'ok',X:'ok',B:'back',Select:'back',Start:'close'};
+$('hmOpen').onclick=()=>hatMenu();
+
+// ---------- Live looks: a clock, a countdown and pictures made from sound ----------
+const LIVE=[['clock','Clock'],['timer:1','1 minute timer'],['timer:5','5 minute timer'],['timer:10','10 minute timer'],['timer:25','25 minute timer'],['viz:bars','Sound bars'],['viz:wave','Sound wave'],['viz:pulse','Sound pulse'],['viz:rain','Sound rain']];
+let wantViz=false;const vz={hi:-3,b:Array(24).fill(0),hist:[]};
+function hearBands(m){let top=-9;for(let i=0;i<24;i++)top=Math.max(top,m[i]);vz.hi=top>vz.hi?top:Math.max(-7,vz.hi-.012);for(let i=0;i<24;i++){const v=Math.max(0,Math.min(1,(m[i]-vz.hi+5.5)/5.2));vz.b[i]=v>vz.b[i]?v:vz.b[i]*.86+v*.14}}
+function viz(kind,t){const b=x=>vz.b[Math.min(23,Math.max(0,fl(x)))],all=(vz.b[1]+vz.b[2]+vz.b[3]+vz.b[4])/4;
+ if(kind==='bars')return mapF((x,y)=>x%3<2&&H-y<=rd(b(fl(x/3)*24/(W/3))*H));
+ if(kind==='wave')return mapF((x,y)=>Math.abs(y-(H-1)/2)<=b(Math.abs(x-W/2+.5)/(W/2)*20)*H/2);
+ if(kind==='pulse')return mapF((x,y)=>{const d=Math.hypot(x-W/2+.5,(y-H/2+.5)*2),r=all*W*.55;return d<r&&d>r-4-all*4});
+ const n=fl(t*12);if(vz.n!==n){vz.n=n;vz.hist.unshift(Array.from({length:W},(_,x)=>b(x*24/W)>.62));vz.hist.length=Math.min(vz.hist.length,H)}return mapF((x,y)=>vz.hist[y]?.[x])}
+async function liveLook(a,k,v){if(k==='clock')return show(t=>{const d=new Date(),s=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/[^\d:]/g,'');return textFrame(M(t,1)<.5?s:s.replace(':',' '),s.length>4&&H<12?'pixel':'bold').f},a);
+ if(k==='timer'){const end=performance.now()+v*6e4;let rang=false;return show(()=>{const l=Math.ceil((end-performance.now())/1000);if(l<=0){if(!rang){rang=true;for(let i=0;i<4;i++)setTimeout(()=>blip(880,.25),i*350);rumble(600,1);toast('Time\'s up!')}const f=textFrame('TIME!','bold').f;return M(performance.now()/1000,.8)<.4?f:mapF((x,y)=>!at(f,x,y))}return textFrame(fl(l/60)+':'+String(l%60).padStart(2,'0'),'pixel').f},a)}
+ wantViz=true;if(!await micOn(true)){wantViz=false;return}show(t=>viz(v,t),a,()=>{wantViz=false;micIdle()});if(linked()&&!busy&&appRun())animate()}
+$('liveList').append(...LIVE.map(([a,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>act(a);return b}));
+
+// ---------- Shows: a list of looks that play one after another ----------
+let shows=store.get('shows',null)||[{id:1,n:'Friendly',s:[['face:0',6],['face:1',5],['text:HELLO!',5],['face:3',5],['face:10',4]]},{id:2,n:'Party',s:[['gal:2',5],['face:9',4],['gal:6',5],['face:31',5],['gal:3',5]]}],showTok=0,showId=null,shEdit=null;
+const saveShows=()=>{store.set('shows',shows);drawShows()};
+async function playShow(id){const s=shows.find(x=>x.id===id);if(!s?.s.length)return toast('That show is empty');const tok=++showTok;showId=id;drawShows();
+ for(let i=0;tok===showTok;i=(i+1)%s.s.length){if(!s.s.length)break;const[a,secs]=s.s[i];await act(a,true);const f=feed,n=fNow,end=performance.now()+Math.max(1,secs)*1000;if(!f)break;while(tok===showTok&&performance.now()<end){await sleep(100);if(feed!==f||fNow!==n&&!$('fShuffle').checked){if(tok===showTok)showTok++}}}
+ if(showId===id){showId=null;drawShows()}}
+function drawShows(){$('showList').replaceChildren(...shows.map(s=>{const box=document.createElement('div'),top=document.createElement('div'),b=(t,f,c)=>{const e=document.createElement('button');e.textContent=t;e.onclick=f;if(c)e.className=c;return e};box.className='cmd';top.className='row';const h=document.createElement('b');h.textContent=s.n;h.style.flex='1';
+  top.append(h,b(showId===s.id?'Stop':'Play',()=>{if(showId===s.id){showTok++;stopFeed()}else act('show:'+s.id)},'go'),b(shEdit===s.id?'Done':'Edit',()=>{shEdit=shEdit===s.id?null:s.id;drawShows()}));box.append(top);if(shEdit!==s.id)return box;
+  const name=document.createElement('input');name.type='text';name.maxLength=24;name.value=s.n;name.setAttribute('aria-label','Show name');name.onchange=()=>{s.n=name.value.trim()||'Show';saveShows()};box.append(name);
+  s.s.forEach((st,i)=>{const row=document.createElement('div'),sel=actionMenu(st[0],[],g=>g!=='Games'&&g!=='Shows'&&g!=='Hat'),sec=document.createElement('input');row.className='step';sel.setAttribute('aria-label','Look '+(i+1));sel.onchange=()=>{st[0]=sel.value;saveShows()};sec.type='number';sec.min=1;sec.max=600;sec.value=st[1];sec.setAttribute('aria-label','Seconds');sec.onchange=()=>{st[1]=Math.max(1,Math.min(600,+sec.value||5));saveShows()};row.append(sel,sec,b('✕',()=>{s.s.splice(i,1);saveShows()}));if(st[0].startsWith('text:')){const m=document.createElement('input');m.type='text';m.maxLength=80;m.value=st[0].slice(5);m.placeholder='Message';m.oninput=()=>{st[0]='text:'+m.value;store.set('shows',shows)};row.append(m)}box.append(row)});
+  const r=document.createElement('div');r.className='row';r.append(b('Add a look',()=>{s.s.push([fNow!==null?'face:'+fKey(fNow):'face:0',5]);saveShows()}),b('Delete show',()=>{shows=shows.filter(x=>x!==s);saveShows()}));box.append(r);return box}))}
+$('showAdd').onclick=()=>{const s={id:Date.now(),n:'Show '+(shows.length+1),s:[['face:0',5]]};shows.push(s);shEdit=s.id;saveShows()};
+
+// ---------- Back up and restore ----------
+$('bkSave').onclick=()=>{const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('hat.'))data[k]=localStorage.getItem(k)}const text=JSON.stringify({app:'hat-lights',v:1,data}),name='hat-lights-backup.json';
+ if(APP)return hatApp.save({name,text});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Backup saved to your downloads')};
+$('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=JSON.parse(await f.text());if(b.app!=='hat-lights'||typeof b.data!=='object')throw 0;for(const[k,v]of Object.entries(b.data)){if(!k.startsWith('hat.')||typeof v!=='string')throw 0;JSON.parse(v)}for(const[k,v]of Object.entries(b.data))localStorage.setItem(k,v);if(linked())hatBye();toast('Restored! Reloading…');setTimeout(()=>location.reload(),900)}catch{toast('That isn\'t a Hat Lights backup')}};
+
+drawFaces();faceView('pick');drawShows();drawBinds();
 // ---------- Start ----------
 function resize(v){[W,H]=v.split('x').map(Number);$('size').value=v;frames=[mk()];cur=0;undo=[];mixTint();loadNudge();store.set('size',v);refresh();gallery();if(tab==='text')applyText();else{strip=null;if(pics&&tab==='picture')applyPic()}}
 function go(t){if(draft&&t!=='faces')faceView('pick');tab=t;if(t==='pad'){drawBinds();if(APP)hatApp.padStatus()}if(!['styles','more','pad'].includes(t)&&!(t==='faces'&&(fNow!==null||draft))&&!(t==='play'&&fNow===null))stopFeed();document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const n of['text','picture','draw','styles','gallery','faces','play','pad','more'])$('t-'+n).hidden=n!==t;if(t==='text')applyText();if(t==='draw'){strip=null;$('mode').value='1';refresh()}store.set('tab',t)}
@@ -1089,7 +1295,9 @@ $('msg').value=store.get('msg','HELLO!');$('light').value=store.get('light',60);
 [W,H]=store.get('size','36x5').split('x').map(Number);$('size').value=W+'x'+H;
 const old=store.get('work');if(old&&old.W===W&&old.H===H)frames=old.frames.map(dec);
 mixTint();loadNudge();setSpeed(store.get('times',1));{const o=store.get('style',null);if(o){mv=MOVES[o.mv]?o.mv:null;fx=o.fx.filter(i=>EFFECTS[i])}}
-$('adjust').open=innerWidth>=860;gallery();refresh();pickedStyle();go(store.get('tab','text'));{const i=fIdx(store.get('face',-1));if(tab==='faces'&&FACES[i])pickFace(i)}requestAnimationFrame(loop);document.fonts?.ready.then(()=>{if(tab==='text'&&font==='big')applyText(false)});
-window.__hat={voiceEngine,wordShape,wordGap,bestWord,spread,makeProfile,V,hearFrame,heardWord,get cmds(){return cmds},get prof(){return prof},faceGrid,padInput,get fNow(){return fNow},get binds(){return binds},face,FACES,get G(){return G},solid,ARCADE,PIECES,hop,newArcade,stepArcade,arcadeFrame,plot,GAL,MOVES,EFFECTS,styled,ecb,unecb,cmdBytes,get frame(){return shown()}};
+$('adjust').open=innerWidth>=860;gallery();refresh();pickedStyle();go(store.get('tab','text'));{const i=fIdx(store.get('face',-1));if(tab==='faces'&&FACES[i])pickFace(i)}$('appOnly').hidden=!APP;$('auto').checked=store.get('auto',true);$('auto').onchange=()=>store.set('auto',$('auto').checked);
+if(APP&&$('auto').checked&&store.get('lastHat',null)){const h=store.get('lastHat',null);$('status').textContent='Looking for your hat…';connect(false,hatApp.known(h.id,h.name))}
+requestAnimationFrame(loop);document.fonts?.ready.then(()=>{if(tab==='text'&&font==='big')applyText(false)});
+window.__hat={beat,SONGS,compose,renderTune,findBeats,chart,ORDER,liveLook,hearBands,vz,viz,get A(){return A},get HM(){return HM},get shows(){return shows},source,voiceEngine,wordShape,wordGap,bestWord,spread,makeProfile,V,hearFrame,heardWord,get cmds(){return cmds},get prof(){return prof},faceGrid,padInput,get fNow(){return fNow},get binds(){return binds},face,FACES,get G(){return G},solid,ARCADE,PIECES,hop,newArcade,stepArcade,arcadeFrame,plot,GAL,MOVES,EFFECTS,styled,ecb,unecb,cmdBytes,get frame(){return shown()}};
 }
 </script></body></html>

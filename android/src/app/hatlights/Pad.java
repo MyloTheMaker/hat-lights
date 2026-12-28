@@ -3,6 +3,7 @@ package app.hatlights;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.os.VibrationEffect;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -17,6 +18,7 @@ final class Pad {
     private Set<String> axes = new HashSet<>();
     private Set<String> pressed = new HashSet<>();
     private String shown = "";
+    private int lastDevice = -1;
     Set<String> bound = new HashSet<>();
     boolean learning, swallow = true;
     private final SharedPreferences saved;
@@ -140,7 +142,14 @@ final class Pad {
         hat.js("window.hatInput&&hatInput(" + org.json.JSONObject.quote(name) + "," + on + ")");
     }
 
+    void rumble(int ms, double strong) {
+        InputDevice d = InputDevice.getDevice(lastDevice);
+        if (d == null || !d.getVibrator().hasVibrator()) return;
+        d.getVibrator().vibrate(VibrationEffect.createOneShot(Math.max(1, Math.min(1000, ms)), Math.max(1, Math.min(255, (int) (strong * 255)))));
+    }
+
     private void seen(InputDevice d) {
+        if (d != null) lastDevice = d.getId();
         if (d == null || d.getName().equals(shown)) return;
         shown = d.getName();
         status();

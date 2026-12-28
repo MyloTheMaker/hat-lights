@@ -19,9 +19,9 @@
       },
       disconnect() { const was = gatt.connected; gatt.connected = false; call('disconnect').catch(() => {}); if (was) gatt.dropped?.(); } };
     gone = () => { if (gatt.connected) { gatt.connected = false; gatt.dropped?.(); } };
-    return { name, gatt, addEventListener(_, f) { gatt.dropped = f; } };
+    return { id: address, name, gatt, addEventListener(_, f) { gatt.dropped = f; } };
   };
   Object.defineProperty(navigator, 'bluetooth', { configurable: true, value: { requestDevice: async o => { const d = JSON.parse(await call('pick', { all: !!o.acceptAllDevices })); return make(d.address, d.name); } } });
-  window.hatApp = {};
-  for (const m of ['idle', 'keys', 'padSettings', 'padStatus', 'pocket']) hatApp[m] = a => call(m, a).catch(() => {});
+  window.hatApp = { known: make };
+  for (const m of ['idle', 'keys', 'padSettings', 'padStatus', 'pocket', 'rumble', 'save']) hatApp[m] = a => call(m, a).catch(() => {});
 }
