@@ -14,7 +14,7 @@ Needs Android 8 or newer.
 
 ### Controllers
 
-Pair a controller in Android's Bluetooth settings, then open the **Controller** tab to choose what each button does. **Pocket mode** blacks out the screen while every button and stick keeps working. **Background buttons** is optional and uses an Android accessibility service, so buttons also work while another app is open. Android 13 and newer may block that switch for apps installed from a file: open the app's **App info** page, tap the three dots, and choose **Allow restricted settings**.
+Pair a controller in Android's Bluetooth settings, then open the **Controller** tab to choose what each button does. Switch on **Hat Lights controller** in Android's Accessibility settings to use it over other apps. The app can then swallow all controller input so other apps don't react, and **Black out** can cover the screen on top of any app while the controller keeps working. Android doesn't pass on controller buttons when the screen is really off. Android 13 and newer may block that setting for apps installed from a file: open the app's **App info** page, tap the three dots, and choose **Allow restricted settings**.
 
 ## Computer
 

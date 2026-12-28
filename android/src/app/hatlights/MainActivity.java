@@ -2,13 +2,10 @@ package app.hatlights;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.TextView;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.ViewGroup;
@@ -19,7 +16,7 @@ public class MainActivity extends Activity {
     private static final int PICTURE = 1;
     private ValueCallback<Uri[]> picture;
     private Runnable granted, refused;
-    private TextView cover;
+    private Blackout cover;
     boolean inFront;
 
     @Override protected void onCreate(Bundle saved) {
@@ -54,35 +51,20 @@ public class MainActivity extends Activity {
         return Hat.get(this).pad.motion(event) || super.dispatchGenericMotionEvent(event);
     }
 
-    /** A black, touch-proof screen that keeps the app in front, so the whole controller works in a pocket. */
+    /** Without the background helper, the black screen only covers this app. */
     void pocket() {
-        if (cover != null) return;
-        cover = new TextView(this);
-        cover.setBackgroundColor(Color.BLACK);
-        cover.setTextColor(0xFF777777);
-        cover.setTextSize(20);
-        cover.setGravity(Gravity.CENTER);
-        cover.setText("Pocket mode\n\nPress and hold to leave");
-        cover.setOnClickListener(v -> hint());
-        cover.setOnLongClickListener(v -> {
-            leavePocket();
-            return true;
+        if (cover != null) {
+            ((ViewGroup) cover.getParent()).removeView(cover);
+            cover = null;
+            look(false);
+            return;
+        }
+        cover = new Blackout(this, () -> {
+            if (cover != null) pocket();
         });
         addContentView(cover, new ViewGroup.LayoutParams(-1, -1));
-        hint();
+        cover.requestFocus();
         look(true);
-    }
-
-    private void hint() {
-        TextView c = cover;
-        c.setTextColor(0xFF777777);
-        c.postDelayed(() -> c.setTextColor(Color.BLACK), 4000);
-    }
-
-    private void leavePocket() {
-        ((ViewGroup) cover.getParent()).removeView(cover);
-        cover = null;
-        look(false);
     }
 
     @SuppressWarnings("deprecation")

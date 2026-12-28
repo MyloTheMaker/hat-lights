@@ -1,5 +1,8 @@
 package app.hatlights;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Build;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -15,10 +18,25 @@ final class Pad {
     private Set<String> pressed = new HashSet<>();
     private String shown = "";
     Set<String> bound = new HashSet<>();
-    boolean learning;
+    boolean learning, swallow = true;
+    private final SharedPreferences saved;
+    private Set<String> remotes;
 
     Pad(Hat hat) {
         this.hat = hat;
+        saved = hat.app.getSharedPreferences("pad", Context.MODE_PRIVATE);
+        remotes = new HashSet<>(saved.getStringSet("remotes", new HashSet<>()));
+    }
+
+    /** Controllers, plus any other outside device that was used to set up a button, such as a camera remote. */
+    boolean isRemote(KeyEvent e) {
+        InputDevice d = e.getDevice();
+        return fromController(e) || d != null && remotes.contains(d.getDescriptor());
+    }
+
+    private void remember(InputDevice d) {
+        if (d == null || d.isVirtual() || Build.VERSION.SDK_INT < 29 || !d.isExternal() || !remotes.add(d.getDescriptor())) return;
+        saved.edit().putStringSet("remotes", new HashSet<>(remotes)).apply();
     }
 
     static boolean fromController(KeyEvent e) {
@@ -70,6 +88,7 @@ final class Pad {
         boolean controller = fromController(e);
         if (system(e.getKeyCode()) && !controller) return false;
         if (!controller && !learning && !bound.contains(name) && !keys.contains(name)) return false;
+        if (!controller && learning) remember(e.getDevice());
         if (e.getAction() == KeyEvent.ACTION_DOWN) keys.add(name);
         else if (e.getAction() == KeyEvent.ACTION_UP) keys.remove(name);
         seen(e.getDevice());
@@ -134,6 +153,6 @@ final class Pad {
                 if (d != null && (d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD && !d.isVirtual()) shown = d.getName();
             }
         }
-        hat.js("window.hatPad&&hatPad(" + org.json.JSONObject.quote(shown) + "," + PadService.running + ")");
+        hat.js("window.hatPad&&hatPad(" + org.json.JSONObject.quote(shown) + "," + (PadService.instance != null) + ")");
     }
 }

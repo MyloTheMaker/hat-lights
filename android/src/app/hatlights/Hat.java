@@ -65,6 +65,11 @@ final class Hat {
         return instance;
     }
 
+    /** The hat if the app has been opened, otherwise null. Doesn't load the page. */
+    static Hat peek() {
+        return instance;
+    }
+
     /** One Bluetooth request. Android only allows one at a time, so they wait in line. */
     private static final class Op {
         int id, tries;
@@ -73,7 +78,7 @@ final class Hat {
         boolean ack, notify;
     }
 
-    private final Context app;
+    final Context app;
     private final MutableContextWrapper context;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ArrayDeque<Op> queue = new ArrayDeque<>();
@@ -86,10 +91,11 @@ final class Hat {
     WebView web;
     String status = "Connected to your hat";
     boolean mic;
-    final Pad pad = new Pad(this);
+    final Pad pad;
 
     private Hat(Context app) {
         this.app = app;
+        pad = new Pad(this);
         context = new MutableContextWrapper(app);
         makePage();
     }
@@ -184,6 +190,18 @@ final class Hat {
         return activity != null && activity.inFront;
     }
 
+    /** The background controller helper was switched on or off, or the link changed. */
+    void padChanged() {
+        pad.status();
+        if (PadService.instance != null) PadService.instance.refresh();
+        if (gatt != null) service(true); // redraws the notification's buttons
+    }
+
+    void pocket() {
+        if (PadService.instance != null) PadService.instance.blackout();
+        else if (activity != null) activity.pocket();
+    }
+
     boolean connected() {
         return gatt != null;
     }
@@ -218,6 +236,8 @@ final class Hat {
             case "idle": disconnect(); answer(id, true, ""); break;
             case "keys":
                 pad.learning = a.getBoolean("learn");
+                pad.swallow = a.getBoolean("swallow");
+                if (PadService.instance != null) PadService.instance.refresh();
                 pad.bound = new HashSet<>();
                 for (int i = 0; i < a.getJSONArray("names").length(); i++) pad.bound.add(a.getJSONArray("names").getString(i));
                 answer(id, true, "");
@@ -228,7 +248,7 @@ final class Hat {
                 answer(id, true, "");
                 break;
             case "pocket":
-                if (activity != null) activity.pocket();
+                pocket();
                 answer(id, true, "");
                 break;
             default: answer(id, false, "unknown request");
@@ -422,7 +442,7 @@ final class Hat {
             }
         }
         status = "Connected to your hat";
-        service(true);
+        padChanged();
         answer(id, true, all.toString());
     }
 
@@ -516,6 +536,7 @@ final class Hat {
         Op op = current;
         current = null;
         chars.clear();
+        if (PadService.instance != null) PadService.instance.refresh();
         if (op != null) answer(op.id, false, "the hat disconnected");
         while (!queue.isEmpty()) answer(queue.poll().id, false, "the hat disconnected");
     }

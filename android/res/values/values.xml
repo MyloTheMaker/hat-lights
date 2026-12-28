@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pad">Lets your controller change your LED hat while you use other apps. It only reacts to the buttons you set up in Hat Lights, and can\'t see your screen.</string>
+    <string name="pad">Lets your controller change your LED hat while you use other apps or black out the screen. While your hat is connected, it can also stop the controller from reaching other apps. It can\'t see what\'s on your screen.</string>
     <color name="yellow">#FFCF24</color>
     <style name="Hat" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <item name="android:windowBackground">@color/yellow</item>

@@ -29,6 +29,7 @@ public class HatService extends Service {
         Hat hat = Hat.get(this);
         show(hat);
         if ("next".equals(action)) hat.js("window.hatNext&&hatNext()");
+        else if ("dark".equals(action)) hat.pocket();
         else if ("stop".equals(action)) {
             hat.js("window.hatBye&&hatBye()");
             hat.disconnect();
@@ -38,15 +39,15 @@ public class HatService extends Service {
 
     private void show(Hat hat) {
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        Notification note = new Notification.Builder(this, CHANNEL)
+        Notification.Builder builder = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.note)
                 .setContentTitle(hat.status)
                 .setContentText("Your hat keeps playing while you use other apps")
                 .setContentIntent(open)
                 .setOngoing(true)
-                .addAction(button("Next look", "next", 1))
-                .addAction(button("Disconnect", "stop", 2))
-                .build();
+                .addAction(button("Next look", "next", 1));
+        if (PadService.instance != null) builder.addAction(button("Black out", "dark", 3));
+        Notification note = builder.addAction(button("Disconnect", "stop", 2)).build();
         int type = 0;
         if (Build.VERSION.SDK_INT >= 29) type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
         if (Build.VERSION.SDK_INT >= 30 && hat.mic) type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
