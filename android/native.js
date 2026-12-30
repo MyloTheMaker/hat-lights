@@ -23,5 +23,5 @@
   };
   Object.defineProperty(navigator, 'bluetooth', { configurable: true, value: { requestDevice: async o => { const d = JSON.parse(await call('pick', { all: !!o.acceptAllDevices })); return make(d.address, d.name); } } });
   window.hatApp = { known: make };
-  for (const m of ['idle', 'keys', 'padSettings', 'padStatus', 'pocket', 'rumble', 'save']) hatApp[m] = a => call(m, a).catch(() => {});
+  for (const m of ['idle', 'keys', 'padSettings', 'padStatus', 'pocket', 'rumble', 'save', 'wiiPair', 'wiiStop', 'bluetooth']) hatApp[m] = a => call(m, a).catch(() => {});
 }

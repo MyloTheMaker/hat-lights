@@ -92,6 +92,7 @@ final class Hat {
     String status = "Connected to your hat";
     boolean mic;
     final Pad pad;
+    private final WiiLink wii = new WiiLink(this);
 
     private Hat(Context app) {
         this.app = app;
@@ -237,6 +238,10 @@ final class Hat {
             case "keys":
                 pad.learning = a.getBoolean("learn");
                 pad.swallow = a.getBoolean("swallow");
+                if (Pad.sideways != a.getBoolean("sideways")) {
+                    pad.release();
+                    Pad.sideways = !Pad.sideways;
+                }
                 if (PadService.instance != null) PadService.instance.refresh();
                 pad.bound = new HashSet<>();
                 for (int i = 0; i < a.getJSONArray("names").length(); i++) pad.bound.add(a.getJSONArray("names").getString(i));
@@ -245,6 +250,12 @@ final class Hat {
             case "rumble": pad.rumble(a.getInt("ms"), a.getDouble("strong")); answer(id, true, ""); break;
             case "save":
                 if (activity != null) activity.saveFile(a.getString("name"), a.getString("text"));
+                answer(id, true, "");
+                break;
+            case "wiiPair": pairWii(a.getString("phone")); answer(id, true, ""); break;
+            case "wiiStop": wii.stop(); answer(id, true, ""); break;
+            case "bluetooth":
+                if (activity != null) activity.startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
                 answer(id, true, "");
                 break;
             case "padStatus": pad.status(); answer(id, true, ""); break;
@@ -293,6 +304,19 @@ final class Hat {
         Runnable no = () -> answer(id, false, "Bluetooth permission was refused");
         // Notifications are optional, so go ahead when only that one is missing.
         need(wanted, () -> scan(id, all), no);
+    }
+
+    private void pairWii(String phone) {
+        String[] wanted = Build.VERSION.SDK_INT >= 31 ? new String[]{Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT} : new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
+        need(wanted, () -> {
+            BluetoothAdapter adapter = adapter();
+            if (adapter != null && adapter.isEnabled()) {
+                wii.start(adapter, phone);
+                return;
+            }
+            js("window.wiiSay&&wiiSay('off')");
+            if (adapter != null && activity != null) activity.startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE));
+        }, () -> js("window.wiiSay&&wiiSay('denied')"));
     }
 
     private BluetoothAdapter adapter() {

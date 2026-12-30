@@ -16,6 +16,13 @@ Needs Android 8 or newer.
 
 The **Faces** tab has 60 protogen faces and a face maker. **Tune to my voice** learns your loudness, pitch and vowel sounds so the mouth moves like yours. **Voice commands** learns words you record and runs whatever you link to them. All of it runs on the device, and no sound is saved or sent.
 
+### Wii Remotes
+
+Open **Controller**, then **Connect a Wii Remote**, and follow the steps there.
+
+- **Android:** the app answers the remote's odd PIN by itself. It's a Bluetooth address backwards: the remote's own with 1+2, or the phone's with SYNC. The buttons come through Linux's `hid-wiimote` driver, so the phone's maker has to have included it.
+- **Computer:** pair it in Windows with an empty PIN, then pick it in Chrome or Edge. This way also supports the Nunchuk, Classic Controller, tilt, shake, rumble and battery level.
+
 ### On the hat itself
 
 Hold **Options** (or Start) on a controller to open a menu on the hat. Pick games, faces, shows and settings without touching the phone. Leave the phone unlocked with **Black out** on, because Android stops passing on buttons when the screen is really off.

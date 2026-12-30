@@ -21,6 +21,8 @@ final class Pad {
     private int lastDevice = -1;
     Set<String> bound = new HashSet<>();
     boolean learning, swallow = true;
+    /** Wii Remote held on its side, with the arrow pad on the left. */
+    static boolean sideways;
     private final SharedPreferences saved;
     private Set<String> remotes;
 
@@ -43,12 +45,36 @@ final class Pad {
 
     static boolean fromController(KeyEvent e) {
         int s = e.getSource();
-        return KeyEvent.isGamepadButton(e.getKeyCode())
+        return KeyEvent.isGamepadButton(e.getKeyCode()) || WiiLink.isWii(e.getDevice())
                 || (s & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
                 || (s & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
     }
 
+    /** Android has no names for some Wii Remote buttons, so go by the codes its driver sends. */
+    private static String wiiName(int code) {
+        switch (code) {
+            case 103: return sideways ? "Left" : "Up";
+            case 108: return sideways ? "Right" : "Down";
+            case 105: return sideways ? "Down" : "Left";
+            case 106: return sideways ? "Up" : "Right";
+            case 304: return sideways ? "X" : "A";
+            case 305: return sideways ? "Y" : "B";
+            case 257: return sideways ? "B" : "X"; // 1
+            case 258: return sideways ? "A" : "Y"; // 2
+            case 407: return "Start"; // plus
+            case 412: return "Select"; // minus
+            case 316: return "Home";
+            case 306: return "LB"; // Nunchuk C
+            case 309: return "RB"; // Nunchuk Z
+            default: return null;
+        }
+    }
+
     static String name(KeyEvent e) {
+        if (WiiLink.isWii(e.getDevice())) {
+            String wii = wiiName(e.getScanCode());
+            if (wii != null) return wii;
+        }
         switch (e.getKeyCode()) {
             case KeyEvent.KEYCODE_BUTTON_A: return "A";
             case KeyEvent.KEYCODE_BUTTON_B: return "B";
@@ -101,6 +127,15 @@ final class Pad {
     boolean motion(MotionEvent e) {
         if ((e.getSource() & InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK || e.getAction() != MotionEvent.ACTION_MOVE) return false;
         Set<String> now = new HashSet<>();
+        if (WiiLink.isWii(e.getDevice())) {
+            // Only the Nunchuk has a stick, and it counts upwards. The rest is motion data.
+            if (!e.getDevice().getName().contains("Nunchuk")) return true;
+            stick(now, "L stick ", e.getAxisValue(MotionEvent.AXIS_HAT_X), -e.getAxisValue(MotionEvent.AXIS_HAT_Y));
+            axes = now;
+            seen(e.getDevice());
+            update();
+            return true;
+        }
         stick(now, "L stick ", e.getAxisValue(MotionEvent.AXIS_X), e.getAxisValue(MotionEvent.AXIS_Y));
         stick(now, "R stick ", e.getAxisValue(MotionEvent.AXIS_Z), e.getAxisValue(MotionEvent.AXIS_RZ));
         float x = e.getAxisValue(MotionEvent.AXIS_HAT_X), y = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
@@ -150,8 +185,9 @@ final class Pad {
 
     private void seen(InputDevice d) {
         if (d != null) lastDevice = d.getId();
-        if (d == null || d.getName().equals(shown)) return;
-        shown = d.getName();
+        String name = d == null ? shown : WiiLink.isWii(d) ? "Nintendo Wii Remote" : d.getName();
+        if (name.equals(shown)) return;
+        shown = name;
         status();
     }
 
