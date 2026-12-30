@@ -16,7 +16,12 @@ PY
 "$tools/aapt2" compile --dir res -o out/res.zip
 "$tools/aapt2" link -I "$jar" --manifest AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 34 \
   --version-code "$version" --version-name "1.$version" -A out/assets --java out/gen -o out/base.apk out/res.zip
-javac -source 11 -target 11 -XDstringConcat=inline -nowarn -classpath "$jar" -d out/classes $(find src out/gen -name '*.java')
+# Shizuku's client library (MIT), built from source at a fixed version.
+git init -q out/shizuku && git -C out/shizuku fetch -q --depth 1 https://github.com/RikkaApps/Shizuku-API 5ab1d6f844ca6d24fff691bdaa3bc44c308ce1ca && git -C out/shizuku checkout -q FETCH_HEAD
+(cd out/shizuku/aidl/src/main/aidl && for f in moe/shizuku/server/*.aidl; do "$tools/aidl" -p"$ANDROID_HOME/platforms/android-34/framework.aidl" -I. -o../../../../../gen "$f"; done)
+mkdir -p out/gen/androidx/annotation && for n in NonNull Nullable RestrictTo; do
+  echo "package androidx.annotation; public @interface $n { enum Scope { LIBRARY, LIBRARY_GROUP, LIBRARY_GROUP_PREFIX } Scope[] value() default {}; }" > "out/gen/androidx/annotation/$n.java"; done
+javac -source 11 -target 11 -XDstringConcat=inline -nowarn -classpath "$jar" -d out/classes $(find src out/gen out/shizuku/{api,provider,shared}/src/main/java -name '*.java')
 "$tools/d8" --release --lib "$jar" --min-api 26 --output out/dex $(find out/classes -name '*.class')
 (cd out/dex && zip -q ../base.apk classes.dex)
 "$tools/zipalign" -f 4 out/base.apk out/aligned.apk

@@ -41,6 +41,12 @@ public class MainActivity extends Activity {
         super.onResume();
         inFront = true;
         Hat.get(this).pad.status();
+        Hat.get(this).returned();
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) Hat.get(this).focused();
     }
 
     @Override protected void onPause() {

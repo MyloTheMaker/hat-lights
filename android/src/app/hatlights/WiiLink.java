@@ -25,7 +25,7 @@ final class WiiLink {
     private BluetoothDevice remote;
     private String phone;
     private boolean running, bonding, paired;
-    private int run;
+    private int run, before, tries;
 
     WiiLink(Hat hat) {
         this.hat = hat;
@@ -35,9 +35,15 @@ final class WiiLink {
         return d != null && (d.getVendorId() == 0x057e && (d.getProductId() == 0x0306 || d.getProductId() == 0x0330) || d.getName().startsWith("Nintendo Wii Remote"));
     }
 
-    static boolean present() {
-        for (int id : InputDevice.getDeviceIds()) if (isWii(InputDevice.getDevice(id))) return true;
-        return false;
+    /** The remote itself, not a Nunchuk or another part of it. */
+    static boolean isRemote(InputDevice d) {
+        return isWii(d) && (d.getName().equals("Nintendo Wii Remote") || !d.getName().startsWith("Nintendo Wii Remote"));
+    }
+
+    static int count() {
+        int n = 0;
+        for (int id : InputDevice.getDeviceIds()) if (isRemote(InputDevice.getDevice(id))) n++;
+        return n;
     }
 
     private void say(String step) {
@@ -47,12 +53,14 @@ final class WiiLink {
     /** @param phoneAddress this phone's Bluetooth address for SYNC pairing, or empty for 1+2 */
     void start(BluetoothAdapter a, String phoneAddress) {
         stop();
-        if (present()) {
-            say("done");
+        before = count();
+        if (before > 1) {
+            say("full");
             return;
         }
         adapter = a;
         phone = phoneAddress;
+        tries = 0;
         remote = null;
         bonding = paired = false;
         running = true;
@@ -108,7 +116,8 @@ final class WiiLink {
                         break;
                     case BluetoothDevice.ACTION_PAIRING_REQUEST:
                         if (d == null || !d.equals(remote)) break;
-                        d.setPin(backwards(phone.isEmpty() ? d.getAddress() : phone));
+                        // After SYNC it wants our address, and after 1+2 its own. We can't tell which was pressed, so try both.
+                        d.setPin(backwards(phone.isEmpty() || tries > 0 ? d.getAddress() : phone));
                         if (isOrderedBroadcast()) abortBroadcast(); // we have answered, so no PIN box is needed
                         say("answering");
                         break;
@@ -118,7 +127,8 @@ final class WiiLink {
                         if (state == BluetoothDevice.BOND_BONDING) bonding = true;
                         else if (state == BluetoothDevice.BOND_BONDED && bonding) bonded();
                         else if (state == BluetoothDevice.BOND_NONE) {
-                            if (bonding) end("refused");
+                            if (bonding && !phone.isEmpty() && tries++ == 0) bond();
+                            else if (bonding) end("refused");
                             else bond(); // an old pairing has just been cleared
                         }
                         break;
@@ -167,7 +177,7 @@ final class WiiLink {
 
     private void waitForButtons(int mine, int tries) {
         if (!running || run != mine) return;
-        if (present()) end("done");
+        if (count() > before) end("done");
         else if (tries > 40) end("nobuttons");
         else main.postDelayed(() -> waitForButtons(mine, tries + 1), 500);
     }

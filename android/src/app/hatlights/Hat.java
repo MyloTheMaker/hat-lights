@@ -16,10 +16,13 @@ import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanRecord;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.MutableContextWrapper;
 import android.content.pm.PackageManager;
+import android.hardware.input.InputManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -93,12 +96,45 @@ final class Hat {
     boolean mic;
     final Pad pad;
     private final WiiLink wii = new WiiLink(this);
+    private final WiiShell shell;
+    private boolean wantAddress;
 
     private Hat(Context app) {
         this.app = app;
         pad = new Pad(this);
         context = new MutableContextWrapper(app);
         makePage();
+        shell = new WiiShell(this);
+        ((InputManager) app.getSystemService(Context.INPUT_SERVICE)).registerInputDeviceListener(new InputManager.InputDeviceListener() {
+            @Override public void onInputDeviceAdded(int id) {
+                pad.devices();
+            }
+
+            @Override public void onInputDeviceRemoved(int id) {
+                pad.release(); // a button may have been down when it went
+                pad.devices();
+            }
+
+            @Override public void onInputDeviceChanged(int id) {
+                // the same controller as before
+            }
+        }, main);
+    }
+
+    void returned() {
+        shell.tell();
+        pad.devices();
+    }
+
+    /** The address was copied from Android's settings, so pick it up when the person comes back. */
+    void focused() {
+        if (!wantAddress) return;
+        ClipData clip = ((ClipboardManager) app.getSystemService(Context.CLIPBOARD_SERVICE)).getPrimaryClip();
+        String text = clip == null || clip.getItemCount() == 0 ? "" : String.valueOf(clip.getItemAt(0).coerceToText(app));
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}").matcher(text);
+        String found = m.find() ? m.group().toUpperCase(java.util.Locale.ROOT) : "";
+        if (!found.isEmpty()) wantAddress = false;
+        js("window.wiiAddress&&wiiAddress('" + found + "')");
     }
 
     // ---- the page ----
@@ -238,10 +274,12 @@ final class Hat {
             case "keys":
                 pad.learning = a.getBoolean("learn");
                 pad.swallow = a.getBoolean("swallow");
-                if (Pad.sideways != a.getBoolean("sideways")) {
+                if (WiiMotion.sideways != a.getBoolean("sideways")) {
                     pad.release();
-                    Pad.sideways = !Pad.sideways;
+                    WiiMotion.sideways = !WiiMotion.sideways;
                 }
+                WiiMotion.steer = a.getBoolean("tilt");
+                WiiMotion.flip = a.getBoolean("flip");
                 if (PadService.instance != null) PadService.instance.refresh();
                 pad.bound = new HashSet<>();
                 for (int i = 0; i < a.getJSONArray("names").length(); i++) pad.bound.add(a.getJSONArray("names").getString(i));
@@ -253,6 +291,16 @@ final class Hat {
                 answer(id, true, "");
                 break;
             case "wiiPair": pairWii(a.getString("phone")); answer(id, true, ""); break;
+            case "wiiMotion": shell.next(activity); answer(id, true, ""); break;
+            case "wiiState": shell.tell(); pad.devices(); answer(id, true, ""); break;
+            case "wiiFind":
+                if (!shell.address.isEmpty()) js("window.wiiAddress&&wiiAddress('" + shell.address + "')");
+                else if (activity != null) {
+                    wantAddress = true;
+                    activity.startActivity(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS));
+                }
+                answer(id, true, "");
+                break;
             case "wiiStop": wii.stop(); answer(id, true, ""); break;
             case "bluetooth":
                 if (activity != null) activity.startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
@@ -311,7 +359,7 @@ final class Hat {
         need(wanted, () -> {
             BluetoothAdapter adapter = adapter();
             if (adapter != null && adapter.isEnabled()) {
-                wii.start(adapter, phone);
+                wii.start(adapter, phone.isEmpty() ? shell.address : phone);
                 return;
             }
             js("window.wiiSay&&wiiSay('off')");

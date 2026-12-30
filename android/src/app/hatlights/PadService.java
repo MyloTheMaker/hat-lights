@@ -45,7 +45,7 @@ public class PadService extends AccessibilityService {
         if (hat == null || hat.inFront() || cover != null || !hat.connected()) return false; // the window in front handles it
         boolean remote = hat.pad.isRemote(event);
         boolean swallow = hat.pad.swallow && remote && event.getKeyCode() != KeyEvent.KEYCODE_POWER;
-        boolean bound = hat.pad.bound.contains(Pad.name(event));
+        boolean bound = hat.pad.isBound(event);
         if (!bound && !swallow) return false;
         hat.pad.key(event);
         return swallow || !Pad.fromController(event);

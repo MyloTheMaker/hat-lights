@@ -21,6 +21,8 @@ The **Faces** tab has 60 protogen faces and a face maker. **Tune to my voice** l
 Open **Controller**, then **Connect a Wii Remote**, and follow the steps there.
 
 - **Android:** the app answers the remote's odd PIN by itself. It's a Bluetooth address backwards: the remote's own with 1+2, or the phone's with SYNC. The buttons come through Linux's `hid-wiimote` driver, so the phone's maker has to have included it.
+- **Motion on Android:** Android hides the remote's motion sensor from apps. With the free [Shizuku](https://shizuku.rikka.app/) app running, `WiiEyes` reads it as the shell user, without root. It only passes on Wii Remote input and looks up the phone's Bluetooth address.
+- **Two remotes:** buttons on the second one do the same as the first until they get their own job. Paddle Versus, Tug Hat and Quick Draw give each player a remote.
 - **Computer:** pair it in Windows with an empty PIN, then pick it in Chrome or Edge. This way also supports the Nunchuk, Classic Controller, tilt, shake, rumble and battery level.
 
 ### On the hat itself
@@ -52,3 +54,5 @@ The signing key is kept in the GitHub Actions cache. If GitHub clears it (after 
 - 12-row font: [Spleen](https://github.com/fcambus/spleen) by Frederic Cambus (BSD 2-Clause)
 
 Full notices are inside `index.html`. This is an independent project, not made by the Magic Display company.
+
+The Android app includes the [Shizuku API](https://github.com/RikkaApps/Shizuku-API) (MIT License, Copyright (c) 2021 RikkaW).

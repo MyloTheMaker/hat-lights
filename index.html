@@ -147,11 +147,15 @@ summary::before{content:'▸';margin-right:8px}details[open]>summary::before{con
   <details id="wiiBox"><summary>Connect a Wii Remote</summary><div class="stack">
    <div id="wiiApp" class="stack"><label>How to connect<select id="wiiHow"><option value="quick">Quick: hold 1 and 2 (pair again each time)</option><option value="sync">Remembered: red SYNC button</option></select></label>
     <div id="wiiQuick"><ol><li>Switch off any Wii nearby, so it doesn't grab the remote.</li><li>Tap <b>Connect Wii Remote</b> below.</li><li>Hold <b>1</b> and <b>2</b> together until all four lights blink.</li><li>Wait until this says it's connected. If your phone asks for a PIN, ignore it, because the app answers for you.</li></ol></div>
-    <div id="wiiSync" hidden><ol><li>Find your phone's Bluetooth address. It's usually in Android's <b>Settings</b>, under <b>About phone</b>, in <b>Status</b> or <b>Device identifiers</b>.</li><li>Type it here once:<input type="text" id="wiiAddr" placeholder="1A:2B:3C:4D:5E:6F" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your phone's Bluetooth address"></li><li>Tap <b>Connect Wii Remote</b> below.</li><li>Take off the battery cover and press the small red <b>SYNC</b> button.</li></ol><p class="note">After that, pressing any button on the remote should bring it back. Your address stays on this phone.</p></div></div>
+    <div id="wiiSync" hidden><ol><li>Tap <b>Find my address</b>. If motion is on, the app fills it in by itself. Otherwise your phone's settings open: go to <b>About phone</b> (it may be under <b>Status</b>), hold your finger on <b>Bluetooth address</b> to copy it, then come back.<div class="row"><button id="wiiFind">Find my address</button></div><input type="text" id="wiiAddr" placeholder="1A:2B:3C:4D:5E:6F" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your phone's Bluetooth address"><p class="note" id="wiiFound" role="status"></p></li><li>Tap <b>Connect Wii Remote</b> below.</li><li>Take off the battery cover and press the small red <b>SYNC</b> button.</li></ol><p class="note">You only do this once. After that, pressing any button on the remote should bring it back. Your address stays on this phone.</p></div></div>
    <div id="wiiPc"><ol><li>Pair it with your computer. On Windows, open <b>Control Panel</b>, then <b>Devices and Printers</b>, then <b>Add a device</b>. Hold <b>1</b> and <b>2</b> on the remote until its lights blink, and pick <b>Nintendo RVL-CNT-01</b>.</li><li>If it asks for a PIN, leave it empty and press <b>Next</b>.</li><li>Press <b>Choose Wii Remote</b> below and pick it from the list. Only Chrome and Edge can do this.</li></ol><p class="note">Windows may ask you to pair again next time: remove the remote from your Bluetooth devices first. If Windows refuses, a Mayflash DolphinBar in mode 4 also works, with no pairing on the computer.</p></div>
-   <div class="row"><button id="wiiGo" class="go">Connect Wii Remote</button></div><p id="wiiState" role="status"></p>
+   <div class="row"><button id="wiiGo" class="go">Connect Wii Remote</button><button id="wiiOff">Disconnect</button></div><p id="wiiState" role="status"></p>
+   <p class="note">You can connect two remotes, one at a time. The second one does the same as the first, until you use <b>Add a button</b> below and press something on it. In Paddle Versus, Tug Hat and Quick Draw, each remote is one player.</p>
    <label>How you hold it<select id="wiiHold"><option value="up">Upright, like a TV remote</option><option value="side">Sideways, arrows on the left</option></select></label>
-   <div id="wiiMotion" class="stack"><label class="check"><input type="checkbox" id="wiiTilt">Tilt to steer</label><label class="check"><input type="checkbox" id="wiiFlip">Reverse tilt</label><p class="note">Tilting works like the left stick, which is great in Road Rush. Shaking the remote counts as a button called Shake. Both only work on a computer.</p></div>
+   <h3>Tilt and shake</h3>
+   <div id="wiiMoveApp" class="stack"><p id="wiiMoveState" role="status"></p><div class="row"><button id="wiiMove" class="go">Get Shizuku</button></div>
+    <div id="wiiMoveHow"><p>Android hides the remote's motion sensor from apps. A free app called Shizuku can let Hat Lights read it, and you don't need to root your phone. It needs Android 11 or newer, and Wi-Fi while you set it up.</p><ol><li>Install Shizuku.</li><li>In Shizuku, choose <b>Start via Wireless debugging</b> and follow its steps. It shows you how to turn on Developer options.</li><li>Come back here and tap <b>Allow motion</b>.</li></ol><p class="note">You have to start Shizuku again each time your phone restarts. Hat Lights uses it only to read Wii Remotes and find your Bluetooth address. Without it, buttons still work, and so does shaking a Nunchuk.</p></div></div>
+   <label class="check"><input type="checkbox" id="wiiTilt">Tilt to steer in games</label><label class="check"><input type="checkbox" id="wiiFlip">Reverse tilt</label><p class="note">Shaking is a button called Shake, so you can give it any face. In games, a quick swing is the main action, like jumping or firing.</p>
    <h3>What the buttons do</h3><ul><li><b>Home</b> opens the hat menu, or leaves a game.</li><li><b>+</b> plays, stops or pauses. Hold it for the hat menu too.</li><li><b>−</b> picks a random style, or leaves a game.</li><li>Upright, <b>A</b> chooses and <b>B</b> goes back. Sideways, <b>2</b> chooses and <b>1</b> goes back.</li><li>With a Nunchuk, the stick moves, and <b>C</b> and <b>Z</b> are two extra buttons.</li></ul><p class="note">The Wii Remote keeps its own button list below, so your other controller's setup stays as it was.</p>
    <h3>If it won't connect</h3><ul><li>All four lights should blink while it's pairing. If they stop, press the buttons again.</li><li>Put in fresh batteries, because weak ones make pairing fail.</li><li>Forget any old <b>Nintendo RVL-CNT-01</b> in your Bluetooth settings, then try again.</li><li>Remotes with <b>Wii MotionPlus Inside</b> can be fussier. Copies from other brands may not work.</li><li id="wiiPhone">The phone needs Wii Remote support built in. Many phones that came with Android 12 or newer have it, but some makers leave it out.</li></ul><div class="row"><button id="wiiBt">Open Bluetooth settings</button></div></div></details>
   <h2>What each button does</h2><div class="row"><button id="padAdd">Add a button</button><button id="padReset">Use the starter set</button></div>
@@ -510,7 +514,7 @@ function bigView(g,w,h){g.fillStyle='#2a1735';g.fillRect(0,0,w,h/2);g.fillStyle=
  g.fillStyle='#8f86a3';g.fillRect(w/2-5,h-32+kick,10,34);g.fillStyle='#d4213d';g.fillRect(w/2-9,h-14+kick,18,16);g.fillStyle='#ffcf24';g.fillRect(w/2-1,h/2-1,2,2);
  if(G.t-G.hurt<.25){g.fillStyle='#d4213d88';g.fillRect(0,0,w,h)}}
 const KEYS={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',l:'right',' ':'fire'};
-for(const n of['keydown','keyup'])addEventListener(n,e=>{const k=KEYS[e.key.length===1?e.key.toLowerCase():e.key];if(!k)return;if(n==='keyup'){held[k]=false;return}if(!(G||A)||tab!=='play'||e.ctrlKey||e.metaKey||/INPUT|SELECT/.test(e.target.tagName))return;e.preventDefault();if(!e.repeat)press[k]=true;held[k]=true});
+for(const n of['keydown','keyup'])addEventListener(n,e=>{let k=KEYS[e.key.length===1?e.key.toLowerCase():e.key];if(A&&ARCADE[A.i][1].two&&/^Arrow(Up|Down)$/.test(e.key))k+='2';if(!k)return;if(n==='keyup'){held[k]=false;return}if(!(G||A)||tab!=='play'||e.ctrlKey||e.metaKey||/INPUT|SELECT/.test(e.target.tagName))return;e.preventDefault();if(!e.repeat)press[k]=true;held[k]=true});
 addEventListener('blur',()=>{for(const k in held)held[k]=false});
 function hold(b,k){b.onpointerdown=e=>{e.preventDefault();held[k]=press[k]=true};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>held[k]=false;b.oncontextmenu=e=>e.preventDefault()}
 
@@ -619,11 +623,20 @@ const ARCADE=[
 ['Brick Buster',brick,'Keep the ball going and clear the wall.',{up:'Up',down:'Down'}],
 ['Paddle Duel',duel,'You against the hat. First to 7 wins.',{up:'Up',down:'Down'}],
 ['Stack Up',stack,'Stop each block in line with the last one. Anything sticking out gets cut off.',{fire:'Stop'}],
-['Tug Hat',tug,'Two players! Mash your button faster than your friend. The left player uses the arrows or L1, the right player uses the shapes or R1. On a keyboard, use A and L.',{left:'Left team',right:'Right team'}]];
+['Tug Hat',tug,'Two players! Mash your button faster than your friend, or shake a Wii Remote each. With one controller, the left player uses the arrows or L1, the right player uses the shapes or R1. On a keyboard, use A and L.',{left:'Left team',right:'Right team'}]];
+// Two people, two paddles. On one controller, the left player has the arrows and the right player has the shapes.
+const versus={two:true,plain:true,
+ start(a){a.l=a.r=1.5;a.p=[0,0];duel.serve(a,Math.random()<.5?1:-1)},
+ step(a,dt,k){const mv=(v,u,d)=>clampY(v+((d?1:0)-(u?1:0))*10*dt,2);a.l=mv(a.l,k.up,k.down);a.r=mv(a.r,k.up2,k.down2);if((a.wait-=dt)>0)return;const b=a.b;
+  b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y<0){b.y=-b.y;b.vy=-b.vy}if(b.y>4){b.y=8-b.y;b.vy=-b.vy}
+  const hit=(p,s)=>{if(b.y>p-.7&&b.y<p+1.7){b.vx=s*Math.min(34,Math.abs(b.vx)*1.07);b.vy=(b.y-p-.5)*6+(Math.random()-.5)*4;a.fx=420;return true}};
+  if(b.x<=1&&b.vx<0&&b.x>-.5&&hit(a.l,1))b.x=1;if(b.x>=34&&b.vx>0&&b.x<35.5&&hit(a.r,-1))b.x=34;
+  if(b.x<-1||b.x>36){const l=b.x>36;a.p[l?0:1]++;a.score=Math.max(...a.p);a.note=a.p.join(' to ');if(a.score>6)return lose(a,l?'Left wins!':'Right wins!');duel.serve(a,l?1:-1)}},
+ draw(a,px){for(let i=0;i<2;i++){px(0,rd(a.l)+i,1);px(35,rd(a.r)+i,3)}px(rd(a.b.x),rd(a.b.y),2)},hud:a=>`Left ${a.p[0]}   Right ${a.p[1]}   First to 7`};
 // ---------- Sound for games ----------
 let ac2=null;const audio=()=>{try{ac2??=new AudioContext();if(ac2.state==='suspended'&&!(A&&A.paused))ac2.resume();return ac2}catch{return null}};
 function blip(f,d=.09,type='square',v=.05){if(!$('gSound').checked)return;const c=audio();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d)}
-function rumble(ms=90,strong=.6){if(!$('gRumble').checked)return;if(wii)return wiiBuzz(ms);if(APP)return hatApp.rumble({ms,strong});for(const p of navigator.getGamepads?.()||[])p?.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:strong*.7}).catch(()=>{})}
+function rumble(ms=90,strong=.6){if(!$('gRumble').checked)return;if(wiis.length)return wiiBuzz(ms);if(APP)return hatApp.rumble({ms,strong});for(const p of navigator.getGamepads?.()||[])p?.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:strong*.7}).catch(()=>{})}
 
 // ---------- Beat Hat: a rhythm game with its own tunes, or yours ----------
 const SONGS=[
@@ -838,7 +851,8 @@ ARCADE.push(['Road Rush 3D',rush,'Race through traffic and reach each checkpoint
 ['Drone Alert 3D',alert3,'Line up your sights and shoot the drones before they reach you.',{...D4,fire:'Fire'}],
 ['Maze Escape 3D',maze,'Find the glowing way out. The blinking dot along the top of the hat points towards it. Gems are worth 3.',{left:'Turn left',up:'Forward',down:'Back',right:'Turn right'}],
 ['Hat Bowling 3D',bowl,'Ten frames with real scoring. Move, press to start the aim swinging, then press again to bowl.',{left:'Left',right:'Right',fire:'Aim, then bowl'}],
-['Slime Dungeon 3D',slime,'Explore brick halls and blast every slime. Each wave has more.',{left:'Turn left',up:'Go',down:'Back',right:'Turn right',fire:'Fire'}]);
+['Slime Dungeon 3D',slime,'Explore brick halls and blast every slime. Each wave has more.',{left:'Turn left',up:'Go',down:'Back',right:'Turn right',fire:'Fire'}],
+['Paddle Versus',versus,'Two players! First to 7 wins. Use two remotes, or share one controller: the left player has the arrows, the right player has the top and bottom buttons. On a keyboard, use W and S against the arrows.',{up:'Left up',down:'Left down',up2:'Right up',down2:'Right down'}]);
 // New games go on the end so saved buttons keep pointing at the right one. The lists show Beat Hat first.
 const ORDER=ARCADE.map((_,i)=>i).sort((x,y)=>(ARCADE[y][1]===beat)-(ARCADE[x][1]===beat)),is3d=i=>!!ARCADE[i][1].big,FLAT=ORDER.filter(i=>!is3d(i)),DEEP=ORDER.filter(is3d);
 
@@ -1276,7 +1290,9 @@ const SONY={A:'✕ Cross',B:'○ Circle',X:'□ Square',Y:'△ Triangle',LB:'L1'
 // A Wii Remote has two sets of labels, because the arrow pad and buttons swap jobs when it's held on its side.
 let kind=store.get('kind',store.get('sony',false)?'sony':''),sideways=store.get('sideways',false);
 const WIIUP={A:'A',B:'B',X:'1',Y:'2'},WIISIDE={A:'2',B:'1',X:'A',Y:'B'},WIIALL={Start:'+',Select:'−',LB:'Nunchuk C',RB:'Nunchuk Z','L stick up':'Nunchuk up','L stick down':'Nunchuk down','L stick left':'Nunchuk left','L stick right':'Nunchuk right'};
-const label=k=>(kind==='sony'?SONY[k]:kind==='wii'?(sideways?WIISIDE:WIIUP)[k]||WIIALL[k]:'')||k;
+// Names from a second controller start with "2:". It does the same as the first, unless a button gets its own job.
+let players=0;const wiis=[],second=k=>k.startsWith('2:'),bare=k=>second(k)?k.slice(2):k;
+const label=k=>second(k)?(kind==='wii'?'Remote 2: ':'Controller 2: ')+label(bare(k)):(kind==='sony'?SONY[k]:kind==='wii'?(sideways?WIISIDE:WIIUP)[k]||WIIALL[k]:'')||k;
 const bindKey=()=>kind==='wii'?'binds.wii':'binds',starter=()=>(kind==='wii'?WIISTART:STARTER).map(([k,a,h])=>({k,a,h:!!h}));
 function whichPad(){if(!padName)return;const k=/wii remote|rvl-cnt/i.test(padName)?'wii':/wireless controller|dualshock|dualsense|sony|playstation|054c/i.test(padName)&&!/xbox/i.test(padName)?'sony':'';if(k===kind)return;const swap=(k==='wii')!==(kind==='wii');kind=k;store.set('kind',k);if(swap)binds=store.get(bindKey(),null)||starter();drawBinds()}
 const gameOn=()=>tab==='play'&&!!(G||A);
@@ -1310,28 +1326,32 @@ function act(a,inShow){const[k,...r]=a.split(':'),v=r.join(':'),n=+v;if(!inShow&
  else if(k==='on'||k==='off'){if(linked())cmd(k==='on'?'LEDON':'LEDOFF').catch(fail)}
  else if(k==='play'){if(animating)animating=false;else if(linked()&&!busy&&appRun())animate();return}
  if(linked()&&!busy&&appRun())animate()}
-const GAMEKEY={Up:'up',Down:'down',Left:'left',Right:'right','L stick up':'up','L stick down':'down','L stick left':'left','L stick right':'right',A:'fire',X:'fire',RT:'fire'};
+const GAMEKEY={Up:'up',Down:'down',Left:'left',Right:'right','L stick up':'up','L stick down':'down','L stick left':'left','L stick right':'right',A:'fire',X:'fire',RT:'fire','Tilt left':'left','Tilt right':'right',Swing:'fire'};
 const FOUR={Y:'up',X:'left',B:'right',A:'down'},SIDE={LB:'left',LT:'left',Up:'left',Down:'left',Left:'left',Right:'left',RB:'right',RT:'right',A:'right',B:'right',X:'right',Y:'right'},heldAs=new Map();
-function gameKey(name){const g=A&&ARCADE[A.i][1];if(g?.sides)return SIDE[name];if(g?.four?.(A)&&FOUR[name])return FOUR[name];return GAMEKEY[name]}
+function gameKey(full){const g=A&&ARCADE[A.i][1],two=second(full),name=bare(full);if(g?.sides)return players<2?SIDE[name]:SIDE[name]||name==='Swing'?(two?'right':'left'):undefined;
+ if(g?.two){const k=GAMEKEY[name];if(players<2)return{Y:'up2',A:'down2'}[name]||(k==='up'||k==='down'?k:undefined);return k==='up'||k==='down'?k+(two?'2':''):undefined}if(g?.four?.(A)&&FOUR[name])return FOUR[name];return GAMEKEY[name]}
 const leaveGame=()=>{if(gameFromMenu)hatMenu(A&&is3d(A.i)?1:0,menuBack);else stopFeed()};
 function padInput(name,on){if(on===down.has(name))return;on?down.add(name):down.delete(name);
+ // Tilting and swinging only play games, so moving about doesn't change your hat.
+ if(/^(2:)?(Tilt|Swing)/.test(name)){if(!on)letGo(name);else if(gameOn()&&!HM&&!(A&&(A.over||A.paused))){const g=gameKey(name);if(g)holdKey(name,g)}return}
  if(on)$('padLast').textContent='Last pressed: '+label(name);
  if(learn!==null){if(on){const i=learn;learn=null;if(i<0){if(!binds.some(b=>b.k===name))binds.unshift({k:name,a:'face:0',h:false});else toast(label(name)+' is already in the list')}saveBinds()}return}
  // Options (Start) does its job on a short press, and opens the hat menu when held.
- if(name==='Start'){if(on){const mine=startHold={used:false};sleep(650).then(()=>{if(startHold===mine&&down.has('Start')){mine.used=true;rumble(60,.5);if(!HM)hatMenu()}})}else{const h=startHold;startHold=null;if(h&&!h.used)pressed(name,true)}return}
+ if(bare(name)==='Start'){if(on){const mine=startHold={used:false};sleep(650).then(()=>{if(startHold===mine&&down.has(name)){mine.used=true;rumble(60,.5);if(!HM)hatMenu()}})}else{const h=startHold;startHold=null;if(h&&!h.used)pressed(name,true)}return}
  pressed(name,on)}
 let startHold=null;
-function pressed(name,on){
- if(!on&&heldAs.has(name)){held[heldAs.get(name)]=false;heldAs.delete(name)}
+const letGo=n=>{const g=heldAs.get(n);if(!g)return;heldAs.delete(n);if(![...heldAs.values()].includes(g))held[g]=false},holdKey=(n,g)=>{held[g]=press[g]=true;heldAs.set(n,g)};
+function pressed(full,on){const name=bare(full);
+ if(!on)letGo(full);
  if(HM){if(on&&HMKEY[name]){if(HMKEY[name]==='close')closeMenu();else hmKey(HMKEY[name])}return}
  if(gameOn()){if(!on)return;if(A){if(name==='Start')return pauseGame();if(name==='Select'||name==='Home')return leaveGame();if(A.over||A.paused){if(name==='B')return leaveGame();if(A.over&&(name==='A'||name==='X')&&(A.t2||0)>.5)return void openArcade(A.i);return}}
-  const g=gameKey(name);if(g){held[g]=press[g]=true;heldAs.set(name,g);return}if(A)return}
- const b=binds.find(b=>b.k===name);if(!b){if(name==='Home'&&on)hatMenu();return}
+  const g=gameKey(full);if(g)return holdKey(full,g);if(A)return}
+ const b=binds.find(b=>b.k===full)||binds.find(b=>b.k===name);if(!b){if(name==='Home'&&on)hatMenu();return}
  if(b.a==='mouth'){mouthHeld=on;if(on&&fNow===null)act('face:0');return}
- if(on){if(b.h&&isShow(b.a))undoHold.set(name,where());act(b.a)}else if(undoHold.has(name)){const u=undoHold.get(name);undoHold.delete(name);u()}}
+ if(on){if(b.h&&isShow(b.a))undoHold.set(full,where());act(b.a)}else if(undoHold.has(full)){const u=undoHold.get(full);undoHold.delete(full);u()}}
 window.hatInput=padInput;
 function saveBinds(){store.set(bindKey(),binds);drawBinds();tellApp()}
-function tellApp(){if(APP)hatApp.keys({names:[...new Set([...(store.get('binds',null)||STARTER.map(b=>({k:b[0]}))),...(store.get('binds.wii',null)||WIISTART.map(b=>({k:b[0]}))),...binds].map(b=>b.k))],sideways,learn:learn!==null,swallow:$('swallow').checked})}
+function tellApp(){if(APP)hatApp.keys({names:[...new Set([...(store.get('binds',null)||STARTER.map(b=>({k:b[0]}))),...(store.get('binds.wii',null)||WIISTART.map(b=>({k:b[0]}))),...binds].map(b=>b.k))],sideways,tilt:$('wiiTilt').checked,flip:$('wiiFlip').checked,learn:learn!==null,swallow:$('swallow').checked})}
 function drawBinds(){$('padAdd').textContent=learn===null?'Add a button':'Press a button now… (tap to cancel)';
  $('bindList').replaceChildren(...binds.map(b=>{const row=document.createElement('div'),name=document.createElement('b'),sel=actionMenu(b.a),del=document.createElement('button'),text=b.a.startsWith('text:');row.className='bind';name.textContent=label(b.k);sel.setAttribute('aria-label','What '+label(b.k)+' does');
   sel.onchange=()=>{b.a=sel.value;saveBinds()};del.textContent='Remove';del.setAttribute('aria-label','Remove '+label(b.k));del.onclick=()=>{binds.splice(binds.indexOf(b),1);saveBinds()};row.append(name,sel,del);
@@ -1345,12 +1365,12 @@ for(const n of['keydown','keyup'])addEventListener(n,e=>{if(APP||e.repeat||e.ctr
  if(on&&learn===null&&(gameOn()||!binds.some(b=>b.k===k)))return;if(learn!==null&&!on)return;if(on)e.preventDefault();padInput(k,on)});
 // On a computer the browser reads the controller. In the Android app, the app does.
 let polling=false;
-async function poll(){if(polling||APP)return;polling=true;let names=new Set();while([...navigator.getGamepads()].some(Boolean)){const now=new Set();for(const p of navigator.getGamepads()){if(!p)continue;if(!padName||p.buttons.some(b=>b.pressed))padName=p.id;
-  p.buttons.forEach((b,i)=>{if(b.pressed||b.value>.5)now.add(p.mapping==='standard'&&PADNAMES[i]||'Button '+(i+1))});
-  if(p.mapping==='standard')[['L stick',0],['R stick',2]].forEach(([s,i])=>{const x=p.axes[i]||0,y=p.axes[i+1]||0;if(x<-.6)now.add(s+' left');if(x>.6)now.add(s+' right');if(y<-.6)now.add(s+' up');if(y>.6)now.add(s+' down')})}
-  for(const n of now)if(!names.has(n))padInput(n,true);for(const n of names)if(!now.has(n))padInput(n,false);names=now;padShow();await sleep(16)}
- for(const n of names)padInput(n,false);padName='';polling=false;padShow()}
-function padShow(){whichPad();$('padGame').textContent=`While a game is open, the arrows and left stick move, and ${label('A')}, ${label('X')} or ${label('RT')} is the main action. ${label('Start')} pauses and ${label('Select')} leaves. Rhythm and memory games use the arrows or ${label('Y')}, ${label('X')}, ${label('B')}, ${label('A')}.`;const t=padName?'Connected: '+padName.replace(/\s*\(.*/,''):'No controller yet. Pair it in your '+(APP?'phone':'computer')+'\'s Bluetooth settings, then press any button on it.';if($('padState').textContent!==t)$('padState').textContent=t}
+async function poll(){if(polling||APP)return;polling=true;let names=new Set();while([...navigator.getGamepads()].some(Boolean)){const now=new Set();let n=0;for(const p of navigator.getGamepads()){if(!p)continue;const who=n++?'2:':'',add=k=>now.add(who+k);if(!padName||p.buttons.some(b=>b.pressed))padName=p.id;
+  p.buttons.forEach((b,i)=>{if(b.pressed||b.value>.5)add(p.mapping==='standard'&&PADNAMES[i]||'Button '+(i+1))});
+  if(p.mapping==='standard')[['L stick',0],['R stick',2]].forEach(([s,i])=>{const x=p.axes[i]||0,y=p.axes[i+1]||0;if(x<-.6)add(s+' left');if(x>.6)add(s+' right');if(y<-.6)add(s+' up');if(y>.6)add(s+' down')})}
+  for(const n of now)if(!names.has(n))padInput(n,true);for(const n of names)if(!now.has(n))padInput(n,false);names=now;if(!wiis.length)players=n;padShow();await sleep(16)}
+ for(const n of names)padInput(n,false);padName='';polling=false;if(!wiis.length)players=0;padShow()}
+function padShow(){whichPad();$('padGame').textContent=`While a game is open, the arrows and left stick move, and ${label('A')}, ${label('X')} or ${label('RT')} is the main action. ${label('Start')} pauses and ${label('Select')} leaves. Rhythm and memory games use the arrows or ${label('Y')}, ${label('X')}, ${label('B')}, ${label('A')}.`;const t=padName?'Connected: '+(players>1?players+' × ':'')+padName.replace(/\s*\(.*/,''):'No controller yet. Pair it in your '+(APP?'phone':'computer')+'\'s Bluetooth settings, then press any button on it.';if($('padState').textContent!==t)$('padState').textContent=t}
 if(navigator.getGamepads&&!APP){addEventListener('gamepadconnected',poll);poll()}
 window.hatPad=(name,bg)=>{padName=name;$('padBgState').textContent=bg?'It\'s on. Black out also covers other apps now, and is in the notification.':'It\'s off, so the controller and Black out only work inside this app.';padShow()};
 $('swallow').checked=store.get('swallow',true);$('swallow').onchange=()=>{store.set('swallow',$('swallow').checked);tellApp()};
@@ -1358,42 +1378,57 @@ $('padApp').hidden=!APP;$('padPc').hidden=APP;$('padBg').onclick=()=>hatApp.padS
 binds=store.get(bindKey(),null)||starter();
 // ---------- Wii Remote ----------
 // On a computer, Chrome and Edge talk to the remote directly. In the Android app, the phone's own driver does, and the app only helps with pairing.
-let wii=null,wiiLed=0x10,wiiShake=0,wiiTilt='';const wiiOn=new Set();
 const WIIBTN={U:['Up','Left'],D:['Down','Right'],L:['Left','Down'],R:['Right','Up'],A:['A','X'],B:['B','Y'],1:['X','B'],2:['Y','A'],'+':['Start','Start'],'-':['Select','Select'],H:['Home','Home'],C:['LB','LB'],Z:['RB','RB']};
-const wiiSend=(id,...b)=>wii?.dev.sendReport(id,Uint8Array.from(b)).catch(x=>{if(!wii?.quiet&&wii){wii.quiet=true;log('Wii Remote would not take a message:',x.message)}});
-const wiiWrite=(reg,v)=>wiiSend(0x16,4,0xa4,0,reg,1,v,...Array(15).fill(0));
-function wiiBuzz(ms){wiiSend(0x11,wiiLed|1);sleep(ms).then(()=>wiiSend(0x11,wiiLed))}
-function wiiSet(now){for(const n of[...wiiOn])if(!now.has(n)){wiiOn.delete(n);padInput(n,false)}for(const n of now)if(!wiiOn.has(n)){wiiOn.add(n);padName='Nintendo Wii Remote';padShow();padInput(n,true)}}
+const wiiSend=(w,id,...b)=>w.dev.sendReport(id,Uint8Array.from(b)).catch(x=>{if(!w.quiet){w.quiet=true;log('Wii Remote would not take a message:',x.message)}});
+const wiiWrite=(w,reg,v)=>wiiSend(w,0x16,4,0xa4,0,reg,1,v,...Array(15).fill(0));
+function wiiBuzz(ms){for(const w of wiis){wiiSend(w,0x11,w.led|1);sleep(ms).then(()=>wiiSend(w,0x11,w.led))}}
+function wiiSet(w,now){const who=w.n?'2:':'';for(const n of[...w.on])if(!now.has(n)){w.on.delete(n);padInput(who+n,false)}for(const n of now)if(!w.on.has(n)){w.on.add(n);if(padName!=='Nintendo Wii Remote'){padName='Nintendo Wii Remote';padShow()}padInput(who+n,true)}}
 const wiiStick=(now,x,y)=>{if(x<-.5)now.add('L stick left');if(x>.5)now.add('L stick right');if(y>.5)now.add('L stick up');if(y<-.5)now.add('L stick down')};
+function wiiFeel(w,x,y,z,limit,t){if(Math.hypot(x,y,z)<=limit)return;w.shake=t;if(t-w.swing>130){w.swing=t;wiiCalm(w);sleep(70).then(()=>wiiCalm(w))}sleep(230).then(()=>wiiCalm(w))}
+// Ends a swing or a shake, even if the remote goes quiet straight after.
+function wiiCalm(w){const t=performance.now(),n=new Set(w.on);if(t-w.swing<1||t-w.swing>=60)n.delete('Swing');if(t-w.shake>=220)n.delete('Shake');if(n.size<w.on.size)wiiSet(w,n)}
 // b holds what comes after the report number.
-function wiiReport(id,b){
- if(id===0x20){wii.battery=Math.min(100,rd(b[5]/2));const ext=!!(b[2]&2);if(ext!==wii.ext||wii.ext===undefined){wii.ext=ext;wii.kind='';if(ext){wiiWrite(0xf0,0x55);sleep(60).then(()=>wiiWrite(0xfb,0)).then(()=>sleep(60)).then(()=>wiiSend(0x17,4,0xa4,0,0xfa,0,6))}}wiiSend(0x12,0,ext?0x35:0x31);return wiiInfo()}
- if(id===0x21){if(b[3]===0&&b[4]===0xfa){wii.kind=b[9]===0&&b[10]===0?'nunchuk':b[9]===1&&b[10]===1?'classic':'other';wiiInfo()}return}
+function wiiReport(w,id,b){
+ if(id===0x20){w.battery=Math.min(100,rd(b[5]/2));const ext=!!(b[2]&2);if(ext!==w.ext||w.ext===undefined){w.ext=ext;w.kind='';if(ext){wiiWrite(w,0xf0,0x55);sleep(60).then(()=>wiiWrite(w,0xfb,0)).then(()=>sleep(60)).then(()=>wiiSend(w,0x17,4,0xa4,0,0xfa,0,6))}}wiiSend(w,0x12,0,ext?0x35:0x31);return wiiInfo()}
+ if(id===0x21){if(b[3]===0&&b[4]===0xfa){w.kind=b[9]===0&&b[10]===0?'nunchuk':b[9]===1&&b[10]===1?'classic':'other';wiiInfo()}return}
  if(id<0x30||id>0x37)return;const s=sideways?1:0,now=new Set(),on=(v,k)=>{if(v)now.add(WIIBTN[k][s])};
  on(b[0]&1,'L');on(b[0]&2,'R');on(b[0]&4,'D');on(b[0]&8,'U');on(b[0]&16,'+');on(b[1]&1,'2');on(b[1]&2,'1');on(b[1]&4,'B');on(b[1]&8,'A');on(b[1]&16,'-');on(b[1]&128,'H');
- if((id===0x31||id===0x35)&&b.length>4){const x=(b[2]-128)/26,y=(b[3]-128)/26,z=(b[4]-128)/26,t=performance.now();if(Math.hypot(x,y,z)>2.4)wiiShake=t;if(t-wiiShake<220&&wiiShake)now.add('Shake');
-  if($('wiiTilt').checked){const v=(sideways?-y:x)*($('wiiFlip').checked?-1:1),k=wiiTilt?.2:.34;wiiTilt=v<-k?'left':v>k?'right':'';if(wiiTilt)now.add('L stick '+wiiTilt)}}
- if(id===0x35&&b.length>10){const e=b.slice(5);if(wii.kind==='nunchuk'){wiiStick(now,(e[0]-128)/95,(e[1]-128)/95);on(!(e[5]&2),'C');on(!(e[5]&1),'Z')}
-  else if(wii.kind==='classic'){wiiStick(now,((e[0]&63)-32)/24,((e[1]&63)-32)/24);const p=(i,m,n)=>{if(!(e[i]&m))now.add(n)};p(4,128,'Right');p(4,64,'Down');p(5,2,'Left');p(5,1,'Up');p(5,16,'B');p(5,64,'A');p(5,8,'Y');p(5,32,'X');p(4,32,'LB');p(4,2,'RB');p(5,128,'LT');p(5,4,'RT');p(4,4,'Start');p(4,16,'Select');p(4,8,'Home')}}
- wiiSet(now)}
-function wiiInfo(){if(wii)$('wiiState').textContent=`Connected!${wii.battery!==undefined?` Battery ${wii.battery}%.`:''}${{nunchuk:' Nunchuk plugged in.',classic:' Classic Controller plugged in.'}[wii.kind]||''} Press any button to try it.`;$('wiiGo').textContent=wii?'Disconnect Wii Remote':APP?'Connect Wii Remote':'Choose Wii Remote'}
-async function wiiOpen(d){try{if(!d.opened)await d.open()}catch(x){log('Wii Remote error:',x.message);$('wiiState').textContent='Something else is using the remote. Close Dolphin or other Wii Remote programs, then try again.';return}
- wii={dev:d};padName='Nintendo Wii Remote';padShow();d.oninputreport=e=>wiiReport(e.reportId,new Uint8Array(e.data.buffer,e.data.byteOffset,e.data.byteLength));wiiInfo();await wiiSend(0x11,wiiLed);await wiiSend(0x15,0);await wiiSend(0x12,0,0x31)}
-function wiiGone(){wiiSet(new Set());wii=null;$('wiiState').textContent='The Wii Remote disconnected.';wiiInfo()}
+ const t=performance.now();if((id===0x31||id===0x35)&&b.length>4){const x=(b[2]-128)/26,y=(b[3]-128)/26,z=(b[4]-128)/26;wiiFeel(w,x,y,z,2.4,t);
+  const v=(sideways?-y:x)*($('wiiFlip').checked?-1:1),k=w.tilt?.2:.34;w.tilt=!$('wiiTilt').checked?'':v<-k?'Tilt left':v>k?'Tilt right':'';if(w.tilt)now.add(w.tilt)}
+ if(id===0x35&&b.length>10){const e=b.slice(5);if(w.kind==='nunchuk'){wiiStick(now,(e[0]-128)/95,(e[1]-128)/95);on(!(e[5]&2),'C');on(!(e[5]&1),'Z');wiiFeel(w,(e[2]-128)/51,(e[3]-128)/51,(e[4]-128)/51,2.1,t)}
+  else if(w.kind==='classic'){wiiStick(now,((e[0]&63)-32)/24,((e[1]&63)-32)/24);const p=(i,m,n)=>{if(!(e[i]&m))now.add(n)};p(4,128,'Right');p(4,64,'Down');p(5,2,'Left');p(5,1,'Up');p(5,16,'B');p(5,64,'A');p(5,8,'Y');p(5,32,'X');p(4,32,'LB');p(4,2,'RB');p(5,128,'LT');p(5,4,'RT');p(4,4,'Start');p(4,16,'Select');p(4,8,'Home')}}
+ if(t-w.shake<220)now.add('Shake');if(t-w.swing<60)now.add('Swing');wiiSet(w,now)}
+function wiiInfo(){if(APP)return;$('wiiGo').hidden=wiis.length>1;$('wiiOff').hidden=!wiis.length;$('wiiGo').textContent=wiis.length?'Add a second remote':'Choose Wii Remote';
+ if(wiis.length)$('wiiState').textContent=[...wiis].sort((a,b)=>a.n-b.n).map(w=>`Remote ${w.n+1} is connected.${w.battery!==undefined?` Battery ${w.battery}%.`:''}${{nunchuk:' Nunchuk plugged in.',classic:' Classic Controller plugged in.'}[w.kind]||''}`).join(' ')+' Press any button to try it.'}
+async function wiiOpen(d){if(wiis.length>1||wiis.some(w=>w.dev===d))return;const n=wiis.some(w=>!w.n)?1:0,w={dev:d,n,led:0x10<<n,on:new Set(),shake:-9999,swing:-9999,tilt:''};wiis.push(w);
+ try{if(!d.opened)await d.open()}catch(x){wiis.splice(wiis.indexOf(w),1);log('Wii Remote error:',x.message);$('wiiState').textContent='Something else is using the remote. Close Dolphin or other Wii Remote programs, then try again.';return}
+ players=wiis.length;padName='Nintendo Wii Remote';padShow();d.oninputreport=e=>wiiReport(w,e.reportId,new Uint8Array(e.data.buffer,e.data.byteOffset,e.data.byteLength));wiiInfo();await wiiSend(w,0x11,w.led);await wiiSend(w,0x15,0);await wiiSend(w,0x12,0,0x31)}
+function wiiGone(w){w.dev.oninputreport=null;wiiSet(w,new Set());wiis.splice(wiis.indexOf(w),1);players=wiis.length;$('wiiState').textContent='The Wii Remote disconnected.';padShow();wiiInfo()}
 const isWiiDev=d=>d.vendorId===0x057e&&(d.productId===0x0306||d.productId===0x0330);
-if(!APP&&navigator.hid){navigator.hid.addEventListener('disconnect',e=>{if(e.device===wii?.dev)wiiGone()});navigator.hid.addEventListener('connect',e=>{if(!wii&&isWiiDev(e.device))wiiOpen(e.device)});navigator.hid.getDevices().then(l=>{const d=l.find(isWiiDev);if(d&&!wii)wiiOpen(d)}).catch(()=>{})}
+if(!APP&&navigator.hid){navigator.hid.addEventListener('disconnect',e=>{const w=wiis.find(w=>w.dev===e.device);if(w)wiiGone(w)});navigator.hid.addEventListener('connect',e=>{if(isWiiDev(e.device))wiiOpen(e.device)});navigator.hid.getDevices().then(l=>l.filter(isWiiDev).slice(0,2).forEach(wiiOpen)).catch(()=>{})}
 const WIISAY={looking:'Looking for the remote… Press the buttons now, and again if its lights stop blinking.',found:'Found it! Pairing…',answering:'Sending the secret code…',paired:'Paired. Waiting for its buttons…',done:'Connected! Press any button to try it.',
- notfound:'I couldn\'t find it. Check the batteries, hold it close, and make sure a Wii or PC nearby isn\'t grabbing it. Then try again.',refused:'The remote said no. Take its batteries out for a few seconds and try again. If you used SYNC, double-check the address you typed.',
+ notfound:'I couldn\'t find it. Check the batteries, hold it close, and make sure a Wii or PC nearby isn\'t grabbing it. Then try again.',refused:'The remote said no. Take its batteries out for a few seconds and try again. If you used SYNC, double-check your phone\'s address.',
  forget:'Your phone still has an old pairing. Open Bluetooth settings, forget "Nintendo RVL-CNT-01", then try again.',nobuttons:'It paired, but no buttons are coming through. Open Bluetooth settings and tap "Nintendo RVL-CNT-01" to connect it. If that does nothing, your phone probably doesn\'t have Wii Remote support built in, and an app can\'t add it.',
- off:'Bluetooth is off. Turn it on and try again.',denied:'The app needs the Bluetooth permission for this.',noscan:'Your phone wouldn\'t start a Bluetooth search. Turn Bluetooth off and on, then try again.'};
-let wiiBusy=false;window.wiiSay=s=>{$('wiiState').textContent=WIISAY[s]||s;wiiBusy=['looking','found','answering','paired'].includes(s);$('wiiGo').textContent=wiiBusy?'Stop':'Connect Wii Remote';if(s==='done'){padName='Nintendo Wii Remote';padShow()}};
-$('wiiGo').onclick=async()=>{if(APP){if(wiiBusy){hatApp.wiiStop();wiiSay('Stopped.');return}const sync=$('wiiHow').value==='sync',a=$('wiiAddr').value.trim().toUpperCase().replace(/[-.\s]/g,':');if(sync&&!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(a))return void($('wiiState').textContent='Type your phone\'s Bluetooth address first. It looks like 1A:2B:3C:4D:5E:6F.');if(sync)store.set('wiiAddr',a);wiiSay('looking');return hatApp.wiiPair({phone:sync?a:''})}
- if(wii){const d=wii.dev;wiiGone();return void d.close()}if(!navigator.hid)return void($('wiiState').textContent='This browser can\'t reach a Wii Remote. Use Chrome or Edge on a computer.');
+ full:'Two remotes are connected already, and that\'s the most the app can use.',off:'Bluetooth is off. Turn it on and try again.',denied:'The app needs the Bluetooth permission for this.',noscan:'Your phone wouldn\'t start a Bluetooth search. Turn Bluetooth off and on, then try again.'};
+let wiiBusy=false,wiiN=0;const wiiGoText=()=>{$('wiiGo').textContent=wiiBusy?'Stop':wiiN===1?'Connect a second remote':'Connect Wii Remote';$('wiiGo').hidden=!wiiBusy&&wiiN>1};
+window.wiiSay=s=>{$('wiiState').textContent=s==='done'&&wiiN>1?'Both remotes are connected! Press a button on each to try them.':WIISAY[s]||s;wiiBusy=['looking','found','answering','paired'].includes(s);wiiGoText();if(s==='done'){padName='Nintendo Wii Remote';padShow()}};
+// The Android app says how many remotes are connected, and how many controllers of any one sort.
+window.padCount=(w,all)=>{const was=wiiN;wiiN=w;players=all;if(w&&!padName)padName='Nintendo Wii Remote';padShow();wiiGoText();if(!wiiBusy&&w!==was)$('wiiState').textContent=w>1?'Both remotes are connected.':w?'One remote is connected.':'The Wii Remote disconnected.'};
+const MAC=/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/,okMac=a=>MAC.test(a)&&!/^(02:00:00:00:00:00|00:00:00:00:00:00)$/.test(a);
+function gotAddress(a){a=a.toUpperCase();if(!okMac(a))return false;$('wiiAddr').value=a;store.set('wiiAddr',a);return true}
+window.wiiAddress=a=>{$('wiiFound').textContent=gotAddress(a)?'Found it: '+a.toUpperCase()+'. You won\'t need to do this again.':'No address copied yet. In Settings, open About phone, hold your finger on the Bluetooth address to copy it, then come back here.'};
+$('wiiFind').onclick=()=>{$('wiiFound').textContent='Hold your finger on the Bluetooth address to copy it, then come back here.';hatApp.wiiFind()};
+const MOTION={none:['Get Shizuku','Install the free Shizuku app, then come back here.'],stopped:['Open Shizuku','Shizuku is installed but not started. In Shizuku, choose "Start via Wireless debugging" and follow its steps.'],ask:['Allow motion','Shizuku is running. Allow Hat Lights to use it.'],denied:['Allow motion','Permission was refused. Try again, or allow Hat Lights inside Shizuku.'],starting:['Starting…','Starting the motion reader…'],failed:['Try again','The motion reader didn\'t start. Try again, or restart Shizuku.'],ready:['','Motion is on. Tilt and shake work now.']};
+window.wiiMotion=(state,address)=>{const m=MOTION[state]||MOTION.failed;$('wiiMove').textContent=m[0];$('wiiMove').hidden=!m[0];$('wiiMove').disabled=state==='starting';$('wiiMoveState').textContent=m[1];$('wiiMoveHow').hidden=state==='ready';if(address&&gotAddress(address))$('wiiFound').textContent='Found automatically.'};
+$('wiiMove').onclick=()=>hatApp.wiiMotion();
+$('wiiGo').onclick=async()=>{if(APP){if(wiiBusy){hatApp.wiiStop();wiiSay('Stopped.');return}const sync=$('wiiHow').value==='sync',a=$('wiiAddr').value.trim().toUpperCase().replace(/[-.\s]/g,':');if(sync&&!okMac(a))return void($('wiiState').textContent='The app needs your phone\'s Bluetooth address first. Tap Find my address.');if(sync)store.set('wiiAddr',a);wiiSay('looking');return hatApp.wiiPair({phone:sync?a:''})}
+ if(!navigator.hid)return void($('wiiState').textContent='This browser can\'t reach a Wii Remote. Use Chrome or Edge on a computer.');
  try{const[d]=await navigator.hid.requestDevice({filters:[{vendorId:0x057e,productId:0x0306},{vendorId:0x057e,productId:0x0330}]});if(d)await wiiOpen(d);else $('wiiState').textContent='No remote picked. If the list was empty, pair it with your computer first (step 1).'}catch(x){log('Wii Remote error:',x.message);$('wiiState').textContent='That didn\'t work. Pair the remote again and retry.'}};
+$('wiiOff').onclick=()=>{for(const w of[...wiis]){wiiGone(w);w.dev.close()}};
 const wiiHow=()=>{const s=$('wiiHow').value==='sync';$('wiiSync').hidden=!s;$('wiiQuick').hidden=s};$('wiiHow').value=store.get('wiiHow','quick');$('wiiHow').onchange=()=>{store.set('wiiHow',$('wiiHow').value);wiiHow()};wiiHow();$('wiiAddr').value=store.get('wiiAddr','');$('wiiBt').onclick=()=>hatApp.bluetooth();
-$('wiiHold').value=sideways?'side':'up';$('wiiHold').onchange=()=>{wiiSet(new Set());sideways=$('wiiHold').value==='side';store.set('sideways',sideways);if(kind==='wii')drawBinds();padShow();tellApp()};
-for(const n of['wiiTilt','wiiFlip']){$(n).checked=store.get(n,false);$(n).onchange=()=>store.set(n,$(n).checked)}
-$('wiiApp').hidden=$('wiiBt').hidden=$('wiiPhone').hidden=!APP;$('wiiPc').hidden=APP;$('wiiMotion').hidden=APP;wiiInfo();
+$('wiiHold').value=sideways?'side':'up';$('wiiHold').onchange=()=>{for(const w of wiis)wiiSet(w,new Set());sideways=$('wiiHold').value==='side';store.set('sideways',sideways);if(kind==='wii')drawBinds();padShow();tellApp()};
+for(const n of['wiiTilt','wiiFlip']){$(n).checked=store.get(n,false);$(n).onchange=()=>{store.set(n,$(n).checked);tellApp()}}
+$('wiiApp').hidden=$('wiiMoveApp').hidden=$('wiiBt').hidden=$('wiiPhone').hidden=!APP;$('wiiPc').hidden=APP;$('wiiOff').hidden=true;wiiInfo();if(APP)hatApp.wiiState();
 
 padShow();tellApp();
 
@@ -1465,6 +1500,6 @@ mixTint();loadNudge();setSpeed(store.get('times',1));{const o=store.get('style',
 $('adjust').open=innerWidth>=860;gallery();refresh();pickedStyle();go(store.get('tab','text'));{const i=fIdx(store.get('face',-1));if(tab==='faces'&&FACES[i])pickFace(i)}$('appOnly').hidden=!APP;$('auto').checked=store.get('auto',true);$('auto').onchange=()=>store.set('auto',$('auto').checked);
 if(APP&&$('auto').checked&&store.get('lastHat',null)){const h=store.get('lastHat',null);$('status').textContent='Looking for your hat…';connect(false,hatApp.known(h.id,h.name))}
 requestAnimationFrame(loop);document.fonts?.ready.then(()=>{if(tab==='text'&&font==='big')applyText(false)});
-window.__hat={get kind(){return kind},wiiReport:(...a)=>wiiReport(...a),beat,SONGS,compose,renderTune,findBeats,chart,ORDER,liveLook,hearBands,vz,viz,get A(){return A},get HM(){return HM},get shows(){return shows},source,voiceEngine,wordShape,wordGap,bestWord,spread,makeProfile,V,hearFrame,heardWord,get cmds(){return cmds},get prof(){return prof},faceGrid,padInput,get fNow(){return fNow},get binds(){return binds},face,FACES,rush,ring3,alert3,maze,bowl,slime,get G(){return A?.sl},solid,ARCADE,PIECES,hop,newArcade,stepArcade,arcadeFrame,plot,GAL,MOVES,EFFECTS,styled,ecb,unecb,cmdBytes,get frame(){return shown()}};
+window.__hat={get kind(){return kind},wiis,get players(){return players},held,versus,beat,SONGS,compose,renderTune,findBeats,chart,ORDER,liveLook,hearBands,vz,viz,get A(){return A},get HM(){return HM},get shows(){return shows},source,voiceEngine,wordShape,wordGap,bestWord,spread,makeProfile,V,hearFrame,heardWord,get cmds(){return cmds},get prof(){return prof},faceGrid,padInput,get fNow(){return fNow},get binds(){return binds},face,FACES,rush,ring3,alert3,maze,bowl,slime,get G(){return A?.sl},solid,ARCADE,PIECES,hop,newArcade,stepArcade,arcadeFrame,plot,GAL,MOVES,EFFECTS,styled,ecb,unecb,cmdBytes,get frame(){return shown()}};
 }
 </script></body></html>
